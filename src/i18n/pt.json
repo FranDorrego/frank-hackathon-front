@@ -1,5 +1,17 @@
 {
-  "nav": { "problem": "Problema", "solution": "Solução", "demo": "Demo ao vivo", "advisor": "Mediador", "engineering": "Engenharia", "evals": "Avaliações", "videos": "Vídeos", "panel": "Painel do mediador" },
+  "nav": {
+    "problem": "Problema",
+    "solution": "Solução",
+    "demo": "Demo ao vivo",
+    "advisor": "Mediador",
+    "engineering": "Engenharia",
+    "evals": "Avaliações",
+    "videos": "Vídeos",
+    "panel": "Painel do mediador",
+    "watch": "Vídeos",
+    "how": "Como funciona",
+    "panelSec": "Painel"
+  },
   "badge": "Feito para o FRANK Hackathon · Winter 2026 — projeto independente",
   "hero": {
     "title": "O primeiro contacto de um sinistro, resolvido em minutos.",
@@ -205,8 +217,74 @@
     "back": "Voltar",
     "loading": "A carregar…",
     "error": "Erro",
-    "statuses": { "intake": "Em conversa", "ready_for_advisor": "Pronto", "in_progress": "Em tratamento", "closed": "Fechado", "escalated": "Escalado" },
-    "urgencies": { "low": "Baixa", "normal": "Normal", "high": "Alta" },
-    "types": { "auto": "Automóvel", "home": "Habitação", "health": "Saúde", "other": "Outro", "": "—" }
+    "statuses": {
+      "intake": "Em conversa",
+      "ready_for_advisor": "Pronto",
+      "in_progress": "Em tratamento",
+      "closed": "Fechado",
+      "escalated": "Escalado"
+    },
+    "urgencies": {
+      "low": "Baixa",
+      "normal": "Normal",
+      "high": "Alta"
+    },
+    "types": {
+      "auto": "Automóvel",
+      "home": "Habitação",
+      "health": "Saúde",
+      "other": "Outro",
+      "": "—"
+    }
+  },
+  "phoneLabel": "Assistente de sinistros",
+  "sheet": {
+    "status": "Pronto para o mediador",
+    "pending": "Em conversa",
+    "collected": "Dados recolhidos",
+    "clause": "Cláusula da apólice citada",
+    "summary": "Resumo",
+    "pdf": "PDF",
+    "json": "JSON",
+    "client": "Cliente"
+  },
+  "heroFacts": {
+    "f1": "Responde na hora, em português e inglês",
+    "f2": "Cita a cláusula da apólice do próprio cliente",
+    "f3": "Entrega o caso completo ao mediador"
+  },
+  "watch": {
+    "title": "Veja o produto em três minutos",
+    "lead": "Três vídeos curtos, sem som: o problema, a conversa que vira caso e o painel do mediador.",
+    "note": "Percurso guiado com os clientes e apólices fictícios da demo.",
+    "play": "Ver",
+    "duration": "{s} s"
+  },
+  "how": {
+    "title": "Do primeiro minuto ao caso pronto",
+    "lead": "O mesmo sinistro, antes e depois.",
+    "todayTitle": "Hoje",
+    "today1": "O cliente escreve ou liga nervoso, muitas vezes fora de horas. O mediador está noutra chamada.",
+    "today2": "Os dados chegam aos bocados: a matrícula numa mensagem, a hora noutra, as fotos três dias depois.",
+    "today3": "A pergunta que o cliente mais quer ver respondida, o que diz a sua apólice, fica à espera.",
+    "withTitle": "Com o assistente",
+    "s1t": "O cliente conta o que aconteceu",
+    "s1d": "No chat web, com as suas palavras, à hora que for. O mesmo canal está preparado para WhatsApp.",
+    "s2t": "Primeiro a segurança, depois só o que falta",
+    "s2d": "Se houver feridos, manda ligar para o 112 e passa o caso ao mediador com urgência alta.",
+    "s3t": "Consulta a apólice do cliente e cita a cláusula",
+    "s3d": "Orienta com a fonte à vista. Nunca promete cobertura nem valores: isso é do mediador.",
+    "s4t": "Cria o caso e entrega-o ao mediador",
+    "s4d": "Dados estruturados, transcrição, fotos e cláusulas citadas, depois de o cliente confirmar o resumo."
+  },
+  "panelShow": {
+    "title": "O que o mediador recebe",
+    "lead": "O caso já chega completo. O mediador decide; não anda a recolher dados.",
+    "askCase": "Pergunte ao caso",
+    "askClient": "Pergunte às apólices do cliente",
+    "open": "Abrir o painel do mediador"
+  },
+  "proof": {
+    "title": "Como sabemos que funciona"
   }
 }

@@ -4,3 +4,6 @@ dist
 .env.local
 *.log
 *.tsbuildinfo
+
+# video render temp files
+public/videos/.tmp-*

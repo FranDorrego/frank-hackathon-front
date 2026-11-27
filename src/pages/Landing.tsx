@@ -1,12 +1,14 @@
 import {
-  ArrowRight, Bot, Database, FileSearch, FileText, Github, LayoutDashboard, Lock, MessageSquare, PlayCircle, RefreshCw,
-  ScrollText, ShieldCheck, Siren, UserCheck, Users, Workflow,
+  Bot, CheckCircle2, Database, FileSearch, FileText, Github, LayoutDashboard, Lock, MessageSquare, PlayCircle, RefreshCw,
+  ScrollText, ShieldCheck, Siren, Users, Workflow,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChatDemo } from '../components/ChatDemo';
 import { EvalResults, useEvalReport } from '../components/EvalResults';
-import { HeroChat } from '../components/HeroChat';
+import { AskMock, CaseSheet, PhoneChat } from '../components/mock/Mocks';
+import { RichText } from '../components/RichText';
+import { STORY, type ChatItem } from '../data/story';
 import { LangSwitch } from '../components/LangSwitch';
 import { Videos } from '../components/Videos';
 import { useI18n } from '../i18n';
@@ -24,91 +26,42 @@ export function Landing() {
     <div className="min-h-screen">
       <Header />
       <Hero />
-      <Section id="problem" kicker={t('problem.kicker')} title={t('problem.title')}>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {[t('problem.p1'), t('problem.p2'), t('problem.p3')].map((p, i) => (
-            <p key={i} className="rounded-xl border bg-card p-6 text-[15px] leading-relaxed text-muted-foreground">{p}</p>
-          ))}
-        </div>
-      </Section>
+      <Watch />
+      <How />
 
-      <Section id="solution" kicker={t('solution.kicker')} title={t('solution.title')} muted>
-        <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {[
-            { icon: MessageSquare, title: t('solution.s1t'), d: t('solution.s1d') },
-            { icon: Bot, title: t('solution.s2t'), d: t('solution.s2d') },
-            { icon: UserCheck, title: t('solution.s3t'), d: t('solution.s3d') },
-          ].map((s, i) => (
-            <li key={i} className="relative rounded-xl border bg-card p-6">
-              <span className="absolute right-5 top-5 font-mono text-sm text-muted-foreground">0{i + 1}</span>
-              <s.icon className="mb-4 h-7 w-7 text-primary" />
-              <h3 className="mb-2 text-lg font-semibold">{s.title}</h3>
-              <p className="text-[15px] leading-relaxed text-muted-foreground">{s.d}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <section id="demo" className="scroll-mt-16 bg-ink py-20 text-ink-text sm:py-24">
+      <section id="demo" className="scroll-mt-16 bg-ink py-20 text-ink-text sm:py-28">
         <div className="container">
-          <SectionTitle kicker={t('demo.kicker')} title={t('demo.title')} dark />
-          <p className="-mt-6 mb-10 max-w-2xl text-ink-mute">{t('demo.subtitle')}</p>
+          <SectionTitle title={t('demo.title')} lead={t('demo.subtitle')} dark />
           <ChatDemo />
         </div>
       </section>
 
-      <Section id="advisor" kicker={t('advisor.kicker')} title={t('advisor.title')}>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { icon: LayoutDashboard, title: t('advisor.f1t'), d: t('advisor.f1d') },
-            { icon: FileText, title: t('advisor.f2t'), d: t('advisor.f2d') },
-            { icon: FileSearch, title: t('advisor.f3t'), d: t('advisor.f3d') },
-            { icon: Users, title: t('advisor.f4t'), d: t('advisor.f4d') },
-          ].map((f, i) => (
-            <div key={i} className="rounded-xl border bg-card p-6">
-              <f.icon className="mb-4 h-6 w-6 text-primary" />
-              <h3 className="mb-2 font-semibold">{f.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{f.d}</p>
-            </div>
-          ))}
-        </div>
-        <Link to="/panel" className="mt-8 inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold hover:border-primary">
-          {t('nav.panel')} <ArrowRight className="h-4 w-4" />
-        </Link>
-        <p className="mt-2 text-xs text-muted-foreground">{t('panel.demoCreds')}</p>
-      </Section>
+      <PanelShow />
 
-      <Section id="isolation" kicker={t('isolation.kicker')} title={t('isolation.title')} muted>
+      <Section id="isolation" title={t('isolation.title')} muted>
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
-          <div className="space-y-4 text-[15px] leading-relaxed text-muted-foreground">
+          <div className="max-w-[62ch] space-y-4 text-[15px] leading-relaxed text-muted-foreground">
             <p>{t('isolation.p')}</p>
-            <p className="rounded-lg border-l-4 border-primary bg-card p-4">{t('isolation.test')}</p>
+            <p className="rounded-lg border-l-4 border-primary bg-card p-4 text-foreground">{t('isolation.test')}</p>
           </div>
           <IsolationDiagram />
         </div>
       </Section>
 
-      <Section id="before-after" kicker={t('beforeAfter.kicker')} title={t('beforeAfter.title')}>
-        <BeforeAfter times={report?.summary?.intake_times_s} />
-      </Section>
-
-      <section id="engineering" className="scroll-mt-16 bg-ink py-20 text-ink-text sm:py-24">
+      <section id="engineering" className="scroll-mt-16 bg-ink py-20 text-ink-text sm:py-28">
         <div className="container">
-          <SectionTitle kicker={t('engineering.kicker')} title={t('engineering.title')} dark />
+          <SectionTitle title={t('engineering.title')} dark />
           <Engineering />
         </div>
       </section>
 
-      <Section id="evals" kicker={t('evals.kicker')} title={t('evals.title')}>
-        <p className="-mt-6 mb-8 max-w-2xl text-muted-foreground">{t('evals.subtitle')}</p>
+      <Section id="evals" title={t('evals.title')} lead={t('evals.subtitle')}>
         <EvalResults report={report} />
         <a href="https://github.com/FranDorrego/frank-hackathon-back/tree/main/evals/reports" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline" target="_blank" rel="noreferrer">
-          {t('evals.repo')} <ArrowRight className="h-3.5 w-3.5" />
+          {t('evals.repo')}
         </a>
-      </Section>
-
-      <Section id="videos" kicker={t('videos.kicker')} title={t('videos.title')} muted>
-        <Videos />
+        <h3 className="mb-5 mt-14 font-display text-2xl font-semibold tracking-tight">{t('beforeAfter.title')}</h3>
+        <BeforeAfter times={report?.summary?.intake_times_s} />
       </Section>
 
       <Footer />
@@ -116,25 +69,35 @@ export function Landing() {
   );
 }
 
+function useStory() {
+  const { lang, t } = useI18n();
+  const story = STORY[lang];
+  const sheetLabels = {
+    status: t('sheet.status'), pending: t('sheet.pending'), collected: t('sheet.collected'), clause: t('sheet.clause'),
+    summary: t('sheet.summary'), pdf: t('sheet.pdf'), json: t('sheet.json'), client: t('sheet.client'),
+  };
+  return { story, sheetLabels };
+}
+
 function Header() {
   const { t } = useI18n();
   const links = [
-    ['problem', t('nav.problem')], ['solution', t('nav.solution')], ['demo', t('nav.demo')], ['engineering', t('nav.engineering')],
-    ['evals', t('nav.evals')], ['videos', t('nav.videos')],
+    ['watch', t('nav.watch')], ['how', t('nav.how')], ['demo', t('nav.demo')], ['panel-show', t('nav.panelSec')],
+    ['engineering', t('nav.engineering')], ['evals', t('nav.evals')],
   ];
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-ink-line/60 bg-ink/80 backdrop-blur">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-ink-line/60 bg-ink/85 backdrop-blur">
       <div className="container flex h-14 items-center justify-between gap-4">
-        <a href="#top" className="flex items-center gap-2 text-sm font-semibold text-ink-text">
+        <a href="#top" className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink-text">
           <ShieldCheck className="h-5 w-5 text-primary" /> <span className="hidden sm:inline">Assistente de Sinistros</span>
         </a>
-        <nav className="hidden items-center gap-5 text-sm text-ink-mute lg:flex">
+        <nav className="hidden items-center gap-6 text-sm text-ink-mute lg:flex">
           {links.map(([id, label]) => (
             <a key={id} href={`#${id}`} className="hover:text-ink-text">{label}</a>
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <Link to="/panel" className="hidden text-sm text-ink-mute hover:text-ink-text sm:inline">{t('nav.panel')}</Link>
+          <Link to="/panel" className="hidden rounded-md border border-ink-line px-3 py-1.5 text-sm font-medium text-ink-text hover:border-ink-mute sm:inline">{t('nav.panel')}</Link>
           <LangSwitch dark />
         </div>
       </div>
@@ -144,48 +107,164 @@ function Header() {
 
 function Hero() {
   const { t } = useI18n();
+  const { story, sheetLabels } = useStory();
+  const chat = [story.chat[0], story.chat[1], story.chat[6], story.chat[7], story.chat[8], story.chat[12]];
   return (
-    <section id="top" className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-ink pt-14 text-ink-text">
+    <section id="top" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink pt-14 text-ink-text">
       <div className="grid-bg pointer-events-none absolute inset-0 -z-10" />
-      <div className="pointer-events-none absolute -left-32 top-10 -z-10 h-[420px] w-[420px] animate-aurora rounded-full bg-primary/30 blur-[110px]" />
-      <div className="pointer-events-none absolute -right-24 bottom-0 -z-10 h-[380px] w-[380px] animate-aurora rounded-full bg-logo-sky/25 blur-[110px]" style={{ animationDelay: '1.5s' }} />
-      <div className="container grid items-center gap-12 py-16 lg:grid-cols-[1.15fr_1fr]">
+      <div className="pointer-events-none absolute -left-40 -top-20 -z-10 h-[520px] w-[520px] rounded-full bg-primary/25 blur-[130px]" />
+      <div className="container grid flex-1 items-center gap-12 py-12 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
         <div>
-          <p className="mb-6 inline-flex rounded-full border border-ink-line bg-ink-soft px-3 py-1 text-xs text-ink-mute">{t('badge')}</p>
-          <h1 className="title-gradient animate-gradient-x text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">{t('hero.title')}</h1>
+          <p className="mb-6 text-sm text-ink-mute">{t('badge')}</p>
+          <h1 className="font-display text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl xl:text-[4.4rem]">{t('hero.title')}</h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-mute">{t('hero.subtitle')}</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#demo" className="inline-flex items-center gap-2 rounded-lg bg-action px-5 py-3 text-sm font-semibold text-action-foreground shadow-lg shadow-primary/20 hover:brightness-110">
-              {t('hero.cta')} <ArrowRight className="h-4 w-4" />
+            <a href="#demo" className="inline-flex items-center gap-2 rounded-lg bg-action px-5 py-3 text-[15px] font-semibold text-action-foreground shadow-lg shadow-primary/25 hover:brightness-110">
+              <MessageSquare className="h-4 w-4" /> {t('hero.cta')}
             </a>
-            <a href="#videos" className="inline-flex items-center gap-2 rounded-lg border border-ink-line px-5 py-3 text-sm font-semibold text-ink-text hover:border-ink-mute">
+            <a href="#watch" className="inline-flex items-center gap-2 rounded-lg border border-ink-line bg-ink-soft px-5 py-3 text-[15px] font-semibold text-ink-text hover:border-ink-mute">
               <PlayCircle className="h-4 w-4" /> {t('hero.video')}
             </a>
           </div>
-          <p className="mt-6 text-xs text-ink-mute">{t('hero.note')}</p>
         </div>
-        <div className="flex justify-center lg:justify-end">
-          <HeroChat />
+        <div className="relative mx-auto h-[540px] w-full max-w-[620px]" aria-hidden="true">
+          <PhoneChat story={story} items={chat} label={t('phoneLabel')} className="absolute left-0 top-0 h-[520px] w-[300px] sm:w-[320px]" />
+          <CaseSheet story={story} labels={sheetLabels} compact className="absolute bottom-2 right-0 hidden w-[350px] sm:block" />
         </div>
+      </div>
+      <div className="border-t border-ink-line/70 bg-ink-soft/50">
+        <ul className="container grid gap-x-8 gap-y-2 py-5 text-sm text-ink-text sm:grid-cols-3">
+          {[t('heroFacts.f1'), t('heroFacts.f2'), t('heroFacts.f3')].map((f) => (
+            <li key={f} className="flex items-center gap-2.5"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-logo-green" />{f}</li>
+          ))}
+        </ul>
+        <p className="container pb-4 text-xs text-ink-mute">{t('hero.note')}</p>
       </div>
     </section>
   );
 }
 
-function SectionTitle({ kicker, title, dark = false }: { kicker: string; title: string; dark?: boolean }) {
+function Watch() {
+  const { t } = useI18n();
   return (
-    <div className="mb-12 max-w-3xl">
-      <p className={`mb-3 text-sm font-semibold uppercase tracking-wider ${dark ? 'text-logo-sky' : 'text-primary'}`}>{kicker}</p>
-      <h2 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{title}</h2>
+    <Section id="watch" title={t('watch.title')} lead={t('watch.lead')}>
+      <Videos />
+    </Section>
+  );
+}
+
+function How() {
+  const { t } = useI18n();
+  const { story } = useStory();
+  const steps = [
+    { title: t('how.s1t'), d: t('how.s1d'), items: [story.chat[0]] },
+    { title: t('how.s2t'), d: t('how.s2d'), items: [story.chat[1], story.chat[2]] },
+    { title: t('how.s3t'), d: t('how.s3d'), items: [story.chat[7], story.chat[8]] },
+    { title: t('how.s4t'), d: t('how.s4d'), items: [story.chat[11], story.chat[12]] },
+  ];
+  return (
+    <Section id="how" title={t('how.title')} lead={t('how.lead')} muted>
+      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.6fr]">
+        <div>
+          <h3 className="mb-5 font-display text-xl font-semibold">{t('how.todayTitle')}</h3>
+          <ul className="space-y-5 border-l-2 border-danger/40 pl-5 text-[15px] leading-relaxed text-muted-foreground">
+            {[t('how.today1'), t('how.today2'), t('how.today3')].map((p) => <li key={p}>{p}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h3 className="mb-5 font-display text-xl font-semibold">{t('how.withTitle')}</h3>
+          <ol className="space-y-4">
+            {steps.map((s, i) => (
+              <li key={s.title} className="grid items-center gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-[1fr_1.05fr]">
+                <div className="flex gap-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-semibold text-white">{i + 1}</span>
+                  <div>
+                    <h4 className="font-semibold leading-snug">{s.title}</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.d}</p>
+                  </div>
+                </div>
+                <div className="space-y-2 rounded-xl bg-ink p-3" aria-hidden="true">
+                  {s.items.map((it, k) => <MiniBubble key={k} item={it} />)}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function MiniBubble({ item }: { item: ChatItem }) {
+  if (item.role === 'card')
+    return <div className="flex items-center gap-2 rounded-lg border border-success/50 bg-success/15 px-3 py-2 text-[12.5px] font-semibold text-ink-text"><CheckCircle2 className="h-4 w-4 text-logo-green" />{item.text}</div>;
+  if (item.role === 'tool')
+    return <div className="font-mono text-[11px] text-ink-mute">{item.text}</div>;
+  const mine = item.role === 'client';
+  return (
+    <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+      <div className={`max-w-[92%] rounded-2xl px-3 py-2 text-[12.5px] leading-snug ${mine ? 'rounded-br-sm bg-primary text-white' : 'rounded-bl-sm bg-ink-soft text-ink-text'}`}>
+        <RichText text={item.text} />
+      </div>
     </div>
   );
 }
 
-function Section({ id, kicker, title, muted = false, children }: { id: string; kicker: string; title: string; muted?: boolean; children: ReactNode }) {
+function PanelShow() {
+  const { t } = useI18n();
+  const { story, sheetLabels } = useStory();
+  const notes = [
+    { icon: LayoutDashboard, title: t('advisor.f1t'), d: t('advisor.f1d') },
+    { icon: FileText, title: t('advisor.f2t'), d: t('advisor.f2d') },
+    { icon: FileSearch, title: t('advisor.f3t'), d: t('advisor.f3d') },
+    { icon: Users, title: t('advisor.f4t'), d: t('advisor.f4d') },
+  ];
   return (
-    <section id={id} className={`scroll-mt-16 py-20 sm:py-24 ${muted ? 'bg-muted/60' : ''}`}>
+    <Section id="panel-show" title={t('panelShow.title')} lead={t('panelShow.lead')}>
+      <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+        <div className="rounded-3xl bg-muted p-4 sm:p-6" aria-hidden="true">
+          <CaseSheet story={story} labels={sheetLabels} />
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <AskMock title={t('panelShow.askCase')} q={story.caseQ.q} a={story.caseQ.a} />
+            <AskMock title={t('panelShow.askClient')} q={story.excess.q} a={story.excess.a} source={story.excess.ref} />
+          </div>
+        </div>
+        <div>
+          <dl className="space-y-6">
+            {notes.map((n) => (
+              <div key={n.title} className="flex gap-4">
+                <n.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <div>
+                  <dt className="font-semibold">{n.title}</dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{n.d}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+          <Link to="/panel" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-3 text-sm font-semibold text-background hover:opacity-90">
+            <LayoutDashboard className="h-4 w-4" /> {t('panelShow.open')}
+          </Link>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">{t('panel.demoCreds')}</p>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function SectionTitle({ title, lead, dark = false }: { title: string; lead?: string; dark?: boolean }) {
+  return (
+    <div className="mb-12 max-w-3xl">
+      <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-tight sm:text-[2.75rem]">{title}</h2>
+      {lead && <p className={`mt-4 max-w-2xl text-lg leading-relaxed ${dark ? 'text-ink-mute' : 'text-muted-foreground'}`}>{lead}</p>}
+    </div>
+  );
+}
+
+function Section({ id, title, lead, muted = false, children }: { id: string; title: string; lead?: string; muted?: boolean; children: ReactNode }) {
+  return (
+    <section id={id} className={`scroll-mt-16 py-20 sm:py-28 ${muted ? 'bg-muted/60' : ''}`}>
       <div className="container">
-        <SectionTitle kicker={kicker} title={title} />
+        <SectionTitle title={title} lead={lead} />
         {children}
       </div>
     </section>
@@ -230,11 +309,11 @@ function BeforeAfter({ times }: { times?: Record<string, number | null> }) {
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       <div className="rounded-xl border bg-card p-6">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t('beforeAfter.before')}</p>
+        <p className="mb-2 text-sm font-semibold text-muted-foreground">{t('beforeAfter.before')}</p>
         <p className="text-[15px] leading-relaxed text-muted-foreground">{t('beforeAfter.beforeText')}</p>
       </div>
       <div className="rounded-xl border border-primary/40 bg-card p-6">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-primary">{t('beforeAfter.after')}</p>
+        <p className="mb-2 text-sm font-semibold text-primary">{t('beforeAfter.after')}</p>
         {measured.length ? (
           <ul className="mb-3 space-y-1 font-mono text-sm">
             {measured.map(([id, s]) => (
@@ -269,7 +348,7 @@ function Engineering() {
     <div className="space-y-10">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-ink-line bg-ink-soft p-6">
-          <h3 className="mb-4 font-semibold">{t('engineering.loopTitle')}</h3>
+          <h3 className="mb-4 font-display text-lg font-semibold">{t('engineering.loopTitle')}</h3>
           <ol className="space-y-3">
             {[t('engineering.loop1'), t('engineering.loop2'), t('engineering.loop3'), t('engineering.loop4')].map((s, i) => (
               <li key={i} className="flex items-start gap-3 text-sm text-ink-mute">
@@ -280,7 +359,7 @@ function Engineering() {
           </ol>
         </div>
         <div className="rounded-xl border border-ink-line bg-ink-soft p-6">
-          <h3 className="mb-4 font-semibold">{t('engineering.toolsTitle')}</h3>
+          <h3 className="mb-4 font-display text-lg font-semibold">{t('engineering.toolsTitle')}</h3>
           <ul className="space-y-2 font-mono text-[13px]">
             {tools.map(([sig, tag]) => (
               <li key={sig} className="flex items-center justify-between gap-3 rounded-md bg-ink px-3 py-2">
@@ -301,7 +380,7 @@ function Engineering() {
         ))}
       </div>
       <div className="rounded-xl border border-ink-line bg-ink-soft p-6">
-        <h3 className="mb-4 font-semibold">{t('engineering.archTitle')}</h3>
+        <h3 className="mb-4 font-display text-lg font-semibold">{t('engineering.archTitle')}</h3>
         <pre className="overflow-x-auto font-mono text-[12px] leading-relaxed text-ink-mute">{`Browser ──HTTPS──▶ nginx (frank.arducloud.com)
                     ├── /        → React SPA (Vite build)
                     └── /api     → Django + DRF (gunicorn)

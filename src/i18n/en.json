@@ -1,5 +1,17 @@
 {
-  "nav": { "problem": "Problem", "solution": "Solution", "demo": "Live demo", "advisor": "Advisor", "engineering": "Engineering", "evals": "Evals", "videos": "Videos", "panel": "Advisor panel" },
+  "nav": {
+    "problem": "Problem",
+    "solution": "Solution",
+    "demo": "Live demo",
+    "advisor": "Advisor",
+    "engineering": "Engineering",
+    "evals": "Evaluations",
+    "videos": "Videos",
+    "panel": "Advisor panel",
+    "watch": "Videos",
+    "how": "How it works",
+    "panelSec": "Panel"
+  },
   "badge": "Built for the FRANK Hackathon · Winter 2026 — independent project",
   "hero": {
     "title": "The first call of a claim, handled in minutes.",
@@ -205,8 +217,74 @@
     "back": "Back",
     "loading": "Loading…",
     "error": "Error",
-    "statuses": { "intake": "In conversation", "ready_for_advisor": "Ready", "in_progress": "In progress", "closed": "Closed", "escalated": "Escalated" },
-    "urgencies": { "low": "Low", "normal": "Normal", "high": "High" },
-    "types": { "auto": "Motor", "home": "Home", "health": "Health", "other": "Other", "": "—" }
+    "statuses": {
+      "intake": "In conversation",
+      "ready_for_advisor": "Ready",
+      "in_progress": "In progress",
+      "closed": "Closed",
+      "escalated": "Escalated"
+    },
+    "urgencies": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High"
+    },
+    "types": {
+      "auto": "Motor",
+      "home": "Home",
+      "health": "Health",
+      "other": "Other",
+      "": "—"
+    }
+  },
+  "phoneLabel": "Claims assistant",
+  "sheet": {
+    "status": "Ready for the advisor",
+    "pending": "In conversation",
+    "collected": "Collected data",
+    "clause": "Policy clause cited",
+    "summary": "Summary",
+    "pdf": "PDF",
+    "json": "JSON",
+    "client": "Client"
+  },
+  "heroFacts": {
+    "f1": "Answers right away, in Portuguese and English",
+    "f2": "Cites the clause from the client's own policy",
+    "f3": "Hands the advisor a complete case"
+  },
+  "watch": {
+    "title": "See the product in three minutes",
+    "lead": "Three short videos, no sound: the problem, the conversation that becomes a case, and the advisor panel.",
+    "note": "Guided walkthrough using the demo's fictitious clients and policies.",
+    "play": "Watch",
+    "duration": "{s} s"
+  },
+  "how": {
+    "title": "From the first minute to a finished case",
+    "lead": "The same claim, before and after.",
+    "todayTitle": "Today",
+    "today1": "The client writes or calls, upset and often out of hours. The advisor is on another call.",
+    "today2": "The details arrive in pieces: the plate in one message, the time in another, the photos three days later.",
+    "today3": "The question the client most wants answered, what their policy says, is left waiting.",
+    "withTitle": "With the assistant",
+    "s1t": "The client explains what happened",
+    "s1d": "In the web chat, in their own words, at any hour. The same channel is ready for WhatsApp.",
+    "s2t": "Safety first, then only what is missing",
+    "s2d": "If anyone is hurt it tells them to call 112 and passes the case to the advisor as high urgency.",
+    "s3t": "Looks up the client's policy and cites the clause",
+    "s3d": "It guides with the source in view. It never promises cover or amounts: that is the advisor’s call.",
+    "s4t": "Creates the case and hands it to the advisor",
+    "s4d": "Structured data, transcript, photos and cited clauses, once the client confirms the summary."
+  },
+  "panelShow": {
+    "title": "What the advisor receives",
+    "lead": "The case arrives complete. The advisor decides instead of chasing details.",
+    "askCase": "Ask the case",
+    "askClient": "Ask the client's policies",
+    "open": "Open the advisor panel"
+  },
+  "proof": {
+    "title": "How we know it works"
   }
 }

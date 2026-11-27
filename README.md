@@ -60,3 +60,15 @@ them as available in `public/videos/manifest.json`; missing ones show "coming so
 
 - The demo advisor login is public (demo data only); the panel is shared by all visitors.
 - The live case list polls every 4 s (the back end also exposes an SSE stream).
+
+## Walkthrough videos
+
+The three videos on the landing (`public/videos/v{1,2,3}-{pt,en}.mp4`) are guided walkthroughs, not screen
+recordings: they are rendered from `film.html` (`src/film/main.tsx`), a stage that draws the product UI as a
+pure function of time using the same components and the seeded demo data (`src/data/story.ts`).
+`film.html` is not an entry of the production build.
+
+```bash
+npm run dev                       # serves the stage on :5173
+python3 video/render.py 2 pt      # needs playwright + ffmpeg; writes public/videos/v2-pt.mp4 and its poster
+```
