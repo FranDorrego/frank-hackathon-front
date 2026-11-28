@@ -106,7 +106,7 @@ export function CaseDetail() {
               {c.messages.map((m) => (
                 <div key={m.id} className={`flex ${m.role === 'client' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[88%] rounded-xl px-3 py-2 text-sm ${m.role === 'client' ? 'bg-primary text-white' : 'bg-muted'}`}>
-                    {m.role === 'agent' ? <RichText text={m.content} /> : <p className="whitespace-pre-wrap">{m.content}</p>}
+                    {m.role === 'agent' ? <RichText text={m.content} tone="light" /> : <p className="whitespace-pre-wrap">{m.content}</p>}
                     {m.attachments?.length > 0 && <p className="mt-1 text-xs opacity-80">📎 {m.attachments.map((a) => a.name).join(', ')}</p>}
                     <p className="mt-1 text-[10px] opacity-60">{formatTime(m.created_at, lang)}</p>
                   </div>

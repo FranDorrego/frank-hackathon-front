@@ -47,7 +47,7 @@ export function AskBox({ path, title, disabledText }: { path: string; title: str
             {!tr.a && !tr.error && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
             {tr.a && (
               <div className="rounded-lg bg-muted px-3 py-2">
-                <RichText text={tr.a.answer} />
+                <RichText text={tr.a.answer} tone="light" />
                 {tr.a.citations.filter((c) => tr.a!.used.includes(c.n)).length > 0 && (
                   <details className="mt-2 text-xs text-muted-foreground">
                     <summary className="cursor-pointer">{t('panel.sources')}</summary>
