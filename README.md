@@ -71,7 +71,8 @@ production build.
 
 ```bash
 npm run dev                                        # serves the stage on :5173
-python3 video/render.py film pt                    # needs playwright + ffmpeg; writes film-pt.mp4 and its poster
+python3 video/sfx.py                               # synthesises the sound-effects track (numpy), once
+python3 video/render.py film pt                    # needs playwright + ffmpeg; 1080p, writes film-pt.mp4 and its poster
 python3 video/render.py film en
 ELEVENLABS_API_KEY=... python3 video/voiceover.py film-pt film-en   # adds the narrator
 ```
@@ -79,5 +80,5 @@ ELEVENLABS_API_KEY=... python3 video/voiceover.py film-pt film-en   # adds the n
 Narration lives in `video/narration.json` under `film`: one text per scene with its start time. The same
 texts are the subtitles drawn on the film, so the video is understandable without sound. `voiceover.py`
 generates one voice file per scene, speeds a segment up by at most 1.15x if it is longer than its scene, and
-muxes without re-encoding the video. The key is read only from the environment or `--key-file`. The older
+muxes without re-encoding the video, keeping the sound-effects track under the voice. The key is read only from the environment or `--key-file`. The older
 three-part walkthrough stage (`?v=1|2|3`) is still in `src/film/main.tsx` but is no longer published.

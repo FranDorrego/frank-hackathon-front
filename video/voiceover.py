@@ -106,7 +106,12 @@ def film(cfg: dict, lang: str, key: str, voice: str, audio_dir: str, mux_only: b
         inputs += ["-i", mp3]
         filters.append(f"[{i + 1}:a]" + (f"atempo={tempo:.4f}," if tempo > 1 else "") + f"adelay={ms}|{ms}[a{i}]")
         labels.append(f"[a{i}]")
-    filters.append("".join(labels) + f"amix=inputs={len(segs)}:normalize=0,apad[a]")
+    has_audio = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", video],
+                                    capture_output=True, text=True).stdout.strip())
+    if has_audio:  # keep the sound-effects track under the voice
+        filters.append("[0:a]volume=0.55[bed]")
+        labels.append("[bed]")
+    filters.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,apad[a]")
     tmp = os.path.join(VIDEOS, f".tmp-{name}.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, *inputs, "-filter_complex", ";".join(filters),
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ac", "2",

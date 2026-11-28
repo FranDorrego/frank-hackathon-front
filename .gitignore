@@ -7,3 +7,4 @@ dist
 
 # video render temp files
 public/videos/.tmp-*
+public/videos/.sfx.wav

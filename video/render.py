@@ -20,7 +20,7 @@ async def main(v: str, lang: str) -> None:
     tmp = os.path.join(OUT, f".tmp-{name}.mp4")
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
-        page = await browser.new_page(viewport={"width": 1280, "height": 720})
+        page = await browser.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=1.5 if v == "film" else 1)
         await page.goto(f"{BASE}?v={v}&lang={lang}", wait_until="networkidle")
         await page.evaluate("document.fonts.ready")
         await page.wait_for_timeout(400)
@@ -36,6 +36,12 @@ async def main(v: str, lang: str) -> None:
         ff.stdin.close()
         if ff.wait() != 0:
             raise SystemExit("ffmpeg failed")
+        sfx = os.path.join(OUT, ".sfx.wav")
+        if v == "film" and os.path.exists(sfx):  # sound effects from video/sfx.py
+            mixed = tmp.replace(".tmp-", ".tmp-a-")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-i", sfx, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                            "-c:a", "aac", "-b:a", "128k", "-t", str(dur), "-movflags", "+faststart", mixed], check=True)
+            os.replace(mixed, tmp)
         os.replace(tmp, final)
         await page.evaluate("t => window.__setT(t)", POSTER_AT[v])
         await page.screenshot(path=os.path.join(OUT, f"{name}.jpg"), type="jpeg", quality=82)
