@@ -32,7 +32,7 @@ function canScroll(el: EventTarget | null, dir: 1 | -1): boolean {
   return false;
 }
 
-export function Deck({ slides, header }: { slides: Slide[]; header?: ReactNode }) {
+export function Deck({ slides, header, onUserNav }: { slides: Slide[]; header?: ReactNode; onUserNav?: () => void }) {
   const initial = Math.max(0, slides.findIndex((s) => `#${s.id}` === window.location.hash));
   const [index, setIndex] = useState(initial);
   const lock = useRef(0);
@@ -50,12 +50,13 @@ export function Deck({ slides, header }: { slides: Slide[]; header?: ReactNode }
   }, [slides]);
   const step = useCallback((dir: 1 | -1) => {
     if (Date.now() < lock.current) return;
+    onUserNav?.();
     setIndex((cur) => {
       const next = Math.min(slides.length - 1, Math.max(0, cur + dir));
       if (next !== cur) lock.current = Date.now() + 850;
       return next;
     });
-  }, [slides.length]);
+  }, [slides.length, onUserNav]);
 
   useEffect(() => {
     window.history.replaceState(null, '', index === 0 ? window.location.pathname + window.location.search : `#${slides[index].id}`);

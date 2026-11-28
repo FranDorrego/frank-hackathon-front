@@ -20,19 +20,19 @@ async def main(v: str, lang: str) -> None:
     tmp = os.path.join(OUT, f".tmp-{name}.mp4")
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
-        page = await browser.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=1.5 if v == "film" else 1)
+        page = await browser.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=2 if v == "film" else 1)
         await page.goto(f"{BASE}?v={v}&lang={lang}", wait_until="networkidle")
         await page.evaluate("document.fonts.ready")
         await page.wait_for_timeout(400)
         dur = await page.evaluate("window.__dur")
         ff = subprocess.Popen(
             ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-",
-             "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp],
+             "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-tune", "animation", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp],
             stdin=subprocess.PIPE,
         )
         for i in range(int(dur * FPS)):
             await page.evaluate("t => window.__setT(t)", i / FPS)
-            ff.stdin.write(await page.screenshot(type="jpeg", quality=92))
+            ff.stdin.write(await page.screenshot(type="jpeg", quality=95))
         ff.stdin.close()
         if ff.wait() != 0:
             raise SystemExit("ffmpeg failed")

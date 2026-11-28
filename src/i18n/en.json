@@ -18,7 +18,8 @@
     "subtitle": "An assistant that talks to the client on WhatsApp right away, guides them using their own policy and hands the advisor a complete case, ready to work on.",
     "cta": "Try it live",
     "video": "Watch video",
-    "note": "Data, clients, policies and insurer are 100% fictitious."
+    "note": "Data, clients, policies and insurer are 100% fictitious.",
+    "tour": "Start the self-presentation"
   },
   "heroChat": {
     "client1": "I had an accident, I hit the back of another car 😟",
@@ -348,6 +349,23 @@
     "portfolio": "Portfolio and contact",
     "company": "Infrastructure: ArduMaker",
     "repos": "Code",
-    "claude": "Designed and built with the help of Claude, by Anthropic."
+    "claude": "Designed and built with the help of Claude, by Anthropic.",
+    "photoAlt": "Franco Dorrego"
+  },
+  "tour": {
+    "title": "Before we start",
+    "lead": "The page will present itself: it moves screen by screen, with a narrator, and plays the video of a case. It takes about four minutes.",
+    "sound": "Sound",
+    "soundHint": "Turn the volume up and test. You should hear two tones.",
+    "test": "Test",
+    "full": "Full screen",
+    "fullHint": "Recommended for presenting.",
+    "narrator": "Narrator",
+    "voiceRecorded": "Recorded voice.",
+    "voiceBrowser": "Your browser's voice. Captions follow along.",
+    "voiceNone": "This device has no voice available: the presentation runs with captions.",
+    "cancel": "Not now",
+    "start": "Start",
+    "stop": "Stop"
   }
 }

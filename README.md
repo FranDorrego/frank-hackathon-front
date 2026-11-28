@@ -72,8 +72,9 @@ production build.
 ```bash
 npm run dev                                        # serves the stage on :5173
 python3 video/sfx.py                               # synthesises the sound-effects track (numpy), once
-python3 video/render.py film pt                    # needs playwright + ffmpeg; 1080p, writes film-pt.mp4 and its poster
+python3 video/render.py film pt                    # needs playwright + ffmpeg; 1440p, writes film-pt.mp4 and its poster
 python3 video/render.py film en
+ELEVENLABS_API_KEY=... python3 video/voiceover.py tour-pt tour-en   # narrator of the self-presentation (public/voice)
 ELEVENLABS_API_KEY=... python3 video/voiceover.py film-pt film-en   # adds the narrator
 ```
 
@@ -82,3 +83,12 @@ texts are the subtitles drawn on the film, so the video is understandable withou
 generates one voice file per scene, speeds a segment up by at most 1.15x if it is longer than its scene, and
 muxes without re-encoding the video, keeping the sound-effects track under the voice. The key is read only from the environment or `--key-file`. The older
 three-part walkthrough stage (`?v=1|2|3`) is still in `src/film/main.tsx` but is no longer published.
+
+## Self-presentation
+
+"Start the self-presentation" on the first slide makes the page present itself (`src/components/Tour.tsx`):
+a short check for sound and full screen, then every slide in turn with a narrator and captions, the film
+in between, ending on the credits. Sentences live in `src/data/tour.json`. The narrator plays recorded files
+from `public/voice/<lang>/` when `public/voice/manifest.json` lists the language, the browser's own voice
+otherwise, and timed captions when the device has no voice. Any key, wheel or the Stop button ends it.
+The credits photo is `public/franco.jpg` if present, else the GitHub avatar.

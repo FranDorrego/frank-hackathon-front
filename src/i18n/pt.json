@@ -18,7 +18,8 @@
     "subtitle": "Um assistente que fala com o cliente pelo WhatsApp no momento, orienta-o com base na sua própria apólice e entrega ao mediador um caso completo, pronto a tratar.",
     "cta": "Experimentar ao vivo",
     "video": "Ver vídeo",
-    "note": "Dados, clientes, apólices e seguradora 100% fictícios."
+    "note": "Dados, clientes, apólices e seguradora 100% fictícios.",
+    "tour": "Começar a auto-apresentação"
   },
   "heroChat": {
     "client1": "Tive um acidente, bati na traseira de outro carro 😟",
@@ -348,6 +349,23 @@
     "portfolio": "Portefólio e contacto",
     "company": "Infraestrutura: ArduMaker",
     "repos": "Código",
-    "claude": "Desenhado e construído com a ajuda do Claude, da Anthropic."
+    "claude": "Desenhado e construído com a ajuda do Claude, da Anthropic.",
+    "photoAlt": "Franco Dorrego"
+  },
+  "tour": {
+    "title": "Antes de começar",
+    "lead": "A página vai apresentar-se sozinha: passa ecrã a ecrã, com um narrador, e mostra o vídeo de um caso. Dura cerca de quatro minutos.",
+    "sound": "Som",
+    "soundHint": "Suba o volume e teste. Deve ouvir dois tons.",
+    "test": "Testar",
+    "full": "Ecrã inteiro",
+    "fullHint": "Recomendado para apresentar.",
+    "narrator": "Narrador",
+    "voiceRecorded": "Voz gravada.",
+    "voiceBrowser": "Voz do seu navegador. As legendas acompanham.",
+    "voiceNone": "Este dispositivo não tem voz disponível: a apresentação segue com legendas.",
+    "cancel": "Agora não",
+    "start": "Começar",
+    "stop": "Parar"
   }
 }

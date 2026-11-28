@@ -6,6 +6,7 @@ import { Deck, useDeck, type Slide } from '../components/Deck';
 import { useEvalReport, type EvalReport } from '../components/EvalResults';
 import { LangSwitch } from '../components/LangSwitch';
 import { AskMock, CaseSheet, PhoneChat } from '../components/mock/Mocks';
+import { TourProvider, useTour } from '../components/Tour';
 import { FilmSlide } from '../components/Videos';
 import { STORY } from '../data/story';
 import { useI18n } from '../i18n';
@@ -29,7 +30,20 @@ export function Landing() {
     { id: 'results', node: <Results report={report} />, className: 'bg-ink' },
     { id: 'credits', node: <Credits />, className: 'bg-background' },
   ];
-  return <div className="paper"><Deck slides={slides} header={<Header />} /></div>;
+  return <div className="paper"><TourProvider><Stage slides={slides} /></TourProvider></div>;
+}
+
+function Stage({ slides }: { slides: Slide[] }) {
+  const tour = useTour();
+  return <Deck slides={slides} header={<><TourBridge /><Header /></>} onUserNav={tour.running ? tour.stop : undefined} />;
+}
+
+/** Gives the tour the deck's navigation. */
+function TourBridge() {
+  const { go } = useDeck();
+  const { bind } = useTour();
+  useEffect(() => bind(go), [bind, go]);
+  return null;
 }
 
 function useStory() {
@@ -77,6 +91,9 @@ function Hero() {
   const { t } = useI18n();
   const { go } = useDeck();
   const { story, sheetLabels } = useStory();
+  const tour = useTour();
+  const n = tour.seg('top');
+  const show = (at: number) => `transition-all duration-700 ${n >= at ? 'opacity-100 translate-y-0' : 'pointer-events-none translate-y-4 opacity-0'}`;
   const chat = story.chat.filter((c) => c.role === 'client' || c.role === 'card').slice(0, 1).concat(story.chat.filter((c) => c.role === 'agent').slice(0, 1), story.chat.filter((c) => c.role === 'card'));
   return (
     <div className="relative isolate min-h-[100svh]">
@@ -85,12 +102,12 @@ function Hero() {
       <Body>
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
           <div>
-            <p className="mb-5 text-sm font-medium text-ink-mute">{t('badge')}</p>
-            <h1 className="font-display text-[clamp(2.3rem,4vh+2.4vw,4.6rem)] font-semibold leading-[1.02] tracking-tight">{t('hero.title')}</h1>
-            <p className="mt-5 max-w-xl text-[clamp(1rem,0.8vh+0.7vw,1.2rem)] leading-relaxed text-ink-mute">{t('hero.subtitle')}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button type="button" onClick={() => go('video')} className="inline-flex items-center gap-2 rounded-lg bg-action px-5 py-3 text-[15px] font-semibold text-action-foreground shadow-lg shadow-primary/25 hover:brightness-110">
-                <PlayCircle className="h-4 w-4" /> {t('hero.video')}
+            <p className={`mb-5 text-sm font-medium text-ink-mute ${show(0)}`}>{t('badge')}</p>
+            <h1 className={`font-display text-[clamp(2.3rem,4vh+2.4vw,4.6rem)] font-semibold leading-[1.02] tracking-tight ${show(1)}`}>{t('hero.title')}</h1>
+            <p className={`mt-5 max-w-xl text-[clamp(1rem,0.8vh+0.7vw,1.2rem)] leading-relaxed text-ink-mute ${show(2)}`}>{t('hero.subtitle')}</p>
+            <div className={`mt-8 flex flex-wrap gap-3 ${tour.running ? 'invisible' : ''}`}>
+              <button type="button" onClick={tour.open} className="inline-flex items-center gap-2 rounded-lg bg-action px-5 py-3 text-[15px] font-semibold text-action-foreground shadow-lg shadow-primary/25 hover:brightness-110">
+                <PlayCircle className="h-4 w-4" /> {t('hero.tour')}
               </button>
               <button type="button" onClick={() => go('demo')} className="inline-flex items-center gap-2 rounded-lg border border-ink-line bg-ink-soft px-5 py-3 text-[15px] font-semibold text-ink-text hover:border-ink-mute">
                 <MessageSquare className="h-4 w-4" /> {t('hero.cta')}
@@ -98,8 +115,8 @@ function Hero() {
             </div>
           </div>
           <div className="relative mx-auto hidden h-[min(540px,64vh)] w-full max-w-[620px] sm:block" aria-hidden="true">
-            <PhoneChat story={story} items={chat} label={t('phoneLabel')} className="absolute left-0 top-0 h-full w-[300px]" />
-            <CaseSheet story={story} labels={sheetLabels} compact className="absolute bottom-2 right-0 w-[350px]" />
+            <PhoneChat story={story} items={chat} label={t('phoneLabel')} className={`absolute left-0 top-0 h-full w-[300px] ${show(2)}`} />
+            <CaseSheet story={story} labels={sheetLabels} compact className={`absolute bottom-2 right-0 w-[350px] ${show(3)}`} />
           </div>
         </div>
       </Body>
@@ -112,7 +129,8 @@ function Hero() {
 
 function Film() {
   const { active } = useDeck();
-  return <div className="h-full"><FilmSlide active={active('video')} /></div>;
+  const tour = useTour();
+  return <div className="h-full"><FilmSlide active={active('video')} tour={tour.running} onEnded={tour.filmEnded} /></div>;
 }
 
 function Demo() {
@@ -130,12 +148,15 @@ function Architecture() {
   const { t } = useI18n();
   const { active } = useDeck();
   const on = active('architecture');
-  const [step, setStep] = useState(0);
+  const tour = useTour();
+  const told = tour.seg('architecture');
+  const [auto, setStep] = useState(0);
+  const step = tour.running ? told - 1 : auto;
   useEffect(() => {
-    if (!on) { setStep(0); return; }
+    if (!on || tour.running) { setStep(0); return; }
     const id = setInterval(() => setStep((s) => (s + 1) % 6), 2400);
     return () => clearInterval(id);
-  }, [on]);
+  }, [on, tour.running]);
   const top = [
     { icon: Smartphone, t: t('arch.n1t'), d: t('arch.n1d'), steps: [0] },
     { icon: Workflow, t: t('arch.n2t'), d: t('arch.n2d'), steps: [0] },
@@ -331,7 +352,16 @@ function Credits() {
   );
   return (
     <Body>
-      <Title title={t('credits.title')} lead={t('credits.lead')} />
+      <div className="mb-[clamp(1rem,3.5vh,2.5rem)] flex items-center gap-5">
+        <a href="https://francodorrego.com" target="_blank" rel="noreferrer" className="shrink-0">
+          <img src="/franco.jpg" alt={t('credits.photoAlt')} width={112} height={112} onError={(e) => { const i = e.currentTarget; if (!i.dataset.fallback) { i.dataset.fallback = '1'; i.src = 'https://avatars.githubusercontent.com/u/135841706?v=4'; } }}
+            className="h-[clamp(72px,14vh,112px)] w-[clamp(72px,14vh,112px)] rounded-full border-4 border-white object-cover shadow-xl" />
+        </a>
+        <div>
+          <h2 className="font-display text-[clamp(1.7rem,2.2vh+1.6vw,3rem)] font-semibold leading-[1.08] tracking-tight">{t('credits.title')}</h2>
+          <p className="mt-2 text-[clamp(0.95rem,0.6vh+0.7vw,1.15rem)] text-muted-foreground">{t('credits.lead')} <a href="https://francodorrego.com" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">francodorrego.com</a></p>
+        </div>
+      </div>
       <div className="grid gap-8 lg:grid-cols-2">
         <div className="space-y-3">
           <Card href="https://francodorrego.com" title="francodorrego.com" sub={t('credits.portfolio')} icon={ExternalLink} />

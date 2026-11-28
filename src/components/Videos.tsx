@@ -7,7 +7,7 @@ import { useI18n } from '../i18n';
  * on screen and pauses when it leaves. Browsers may refuse sound without a click: then it starts
  * muted and offers a button. Reads public/videos/manifest.json: {"film-pt": 100, "v": "..."}.
  */
-export function FilmSlide({ active }: { active: boolean }) {
+export function FilmSlide({ active, tour = false, onEnded }: { active: boolean; tour?: boolean; onEnded?: () => void }) {
   const { t, lang } = useI18n();
   const [manifest, setManifest] = useState<Record<string, number | string> | null>(null);
   const [muted, setMuted] = useState(false);
@@ -25,18 +25,19 @@ export function FilmSlide({ active }: { active: boolean }) {
     const v = ref.current;
     if (!v || !ready) return;
     if (!active) { v.pause(); return; }
+    if (tour) v.currentTime = 0;
     v.muted = false;
     v.play().then(() => setMuted(false)).catch(() => {
       v.muted = true;
       setMuted(true);
       v.play().catch(() => undefined);
     });
-  }, [active, ready, key]);
+  }, [active, ready, key, tour]);
   if (manifest && !ready) return <p className="flex h-full items-center justify-center text-muted-foreground">{t('videos.soon')}</p>;
   return (
     <div className="relative flex h-full items-center justify-center px-2 pb-3 pt-16 sm:px-6">
       {ready && (
-        <video key={key + q} ref={ref} controls playsInline preload="metadata" poster={`/videos/${key}.jpg${q}`} className="film-blend max-h-full max-w-full" style={{ aspectRatio: '16 / 9', height: '100%' }}>
+        <video key={key + q} ref={ref} controls playsInline preload="metadata" poster={`/videos/${key}.jpg${q}`} onEnded={onEnded} className="film-blend h-auto max-h-full w-full max-w-[1920px] object-contain" style={{ aspectRatio: '16 / 9' }}>
           <source src={`/videos/${key}.mp4${q}`} type="video/mp4" />
         </video>
       )}

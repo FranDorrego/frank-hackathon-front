@@ -2,6 +2,7 @@
 
 Usage (after video/render.py):
   ELEVENLABS_API_KEY=... python3 video/voiceover.py film-pt film-en  # the narrated story film (one voice file per scene)
+  ELEVENLABS_API_KEY=... python3 video/voiceover.py tour-pt tour-en  # narrator of the self-presentation (public/voice)
   ELEVENLABS_API_KEY=... python3 video/voiceover.py                 # every video in narration.json
   python3 video/voiceover.py --key-file ~/elevenlabs.key v2-pt      # one video, key read from a file
   python3 video/voiceover.py --mux-only --audio-dir /tmp/voice      # reuse voice files already generated
@@ -120,6 +121,26 @@ def film(cfg: dict, lang: str, key: str, voice: str, audio_dir: str, mux_only: b
     print(f"{name}: video {vdur:.1f}s with {len(segs)} voice segments, {os.path.getsize(video) / 1e6:.2f} MB")
 
 
+def tour(lang: str, key: str, voice: str, model: str) -> None:
+    """Narration of the self-presentation: one mp3 per sentence in public/voice/<lang>/<slide>-NN.mp3."""
+    import hashlib
+    script = json.load(open(os.path.join(HERE, "..", "src", "data", "tour.json"), encoding="utf-8"))
+    out = os.path.join(HERE, "..", "public", "voice", lang)
+    os.makedirs(out, exist_ok=True)
+    digest = hashlib.sha1()
+    for slide, lines in script[lang].items():
+        for i, text in enumerate(lines):
+            mp3 = os.path.join(out, f"{slide}-{i:02d}.mp3")
+            tts(key, voice, model, text, lang, mp3)
+            digest.update(open(mp3, "rb").read())
+    manifest = os.path.join(HERE, "..", "public", "voice", "manifest.json")
+    data = json.load(open(manifest)) if os.path.exists(manifest) else {}
+    data[lang] = True
+    data["v"] = digest.hexdigest()[:8]
+    json.dump(data, open(manifest, "w"))
+    print(f"tour-{lang}: {sum(len(v) for v in script[lang].values())} sentences in {out}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("only", nargs="*", help="e.g. v2-pt (default: every entry in narration.json)")
@@ -131,7 +152,8 @@ def main() -> None:
     cfg = json.load(open(os.path.join(HERE, "narration.json"), encoding="utf-8"))
     names = args.only or [*cfg["texts"], *(f"film-{l}" for l in ("pt", "en") if "film" in cfg)]
     films = [n for n in names if n.startswith("film-")]
-    names = [n for n in names if not n.startswith("film-")]
+    tours = [n for n in names if n.startswith("tour-")]
+    names = [n for n in names if not n.startswith(("film-", "tour-"))]
     os.makedirs(args.audio_dir, exist_ok=True)
     if not args.mux_only:
         key = open(os.path.expanduser(args.key_file)).read().strip() if args.key_file else os.environ.get("ELEVENLABS_API_KEY", "")
@@ -147,6 +169,10 @@ def main() -> None:
         mux(name, os.path.join(args.audio_dir, f"{name}.mp3"), cfg.get("start_at", 0.5))
     for name in films:
         film(cfg, name.split("-")[1], key, voice, args.audio_dir, args.mux_only)
+    for name in tours:
+        if args.mux_only:
+            sys.exit("tour-* needs the API (no --mux-only)")
+        tour(name.split("-")[1], key, voice, cfg["model_id"])
     print("Update public/videos/manifest.json if a duration changed.")
 
 
