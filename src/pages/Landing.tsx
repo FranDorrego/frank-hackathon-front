@@ -108,7 +108,7 @@ function Header() {
 function Hero() {
   const { t } = useI18n();
   const { story, sheetLabels } = useStory();
-  const chat = [story.chat[0], story.chat[1], story.chat[6], story.chat[7], story.chat[8], story.chat[12]];
+  const chat = [story.chat[0], story.chat[1], story.chat[2], story.chat[3], story.chat[4], story.chat[11]];
   return (
     <section id="top" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink pt-14 text-ink-text">
       <div className="grid-bg pointer-events-none absolute inset-0 -z-10" />
@@ -159,8 +159,8 @@ function How() {
   const steps = [
     { title: t('how.s1t'), d: t('how.s1d'), items: [story.chat[0]] },
     { title: t('how.s2t'), d: t('how.s2d'), items: [story.chat[1], story.chat[2]] },
-    { title: t('how.s3t'), d: t('how.s3d'), items: [story.chat[7], story.chat[8]] },
-    { title: t('how.s4t'), d: t('how.s4d'), items: [story.chat[11], story.chat[12]] },
+    { title: t('how.s3t'), d: t('how.s3d'), items: [story.chat[3], story.chat[4]] },
+    { title: t('how.s4t'), d: t('how.s4d'), items: [story.chat[10], story.chat[11]] },
   ];
   return (
     <Section id="how" title={t('how.title')} lead={t('how.lead')} muted>

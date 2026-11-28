@@ -32,8 +32,8 @@ const TXT = {
     },
     v2: {
       title: 'Da mensagem do cliente ao caso', trace: 'Passos do agente', live: 'Casos · ao vivo', isNew: 'novo',
-      rows: [['FH-00041', 'Bruno Costa', 'Habitação', 'Em tratamento'], ['FH-00040', 'Emma Clarke', 'Habitação', 'Fechado']], type: 'Automóvel', ready: 'Pronto',
-      caps: [[1, 8, 'O cliente escreve pelo WhatsApp, com as suas palavras.'], [8, 17, 'Primeiro a segurança. Depois, só o que falta.'], [17, 25, 'Cada resposta fica guardada como dado estruturado.'], [25, 33, 'O assistente consulta a apólice deste cliente e cita a cláusula.'], [33, 45.5, 'Resumo, confirmação do cliente e caso criado.'], [46, 57, 'O caso aparece no painel do mediador, completo.']],
+      rows: [['FH-00003', 'Bruno Costa', 'Habitação', 'Em tratamento'], ['FH-00002', 'Emma Clarke', 'Habitação', 'Fechado']], type: 'Automóvel', ready: 'Pronto',
+      caps: [[1, 6.6, 'O cliente escreve pelo WhatsApp, com as suas palavras.'], [6.6, 13.4, 'Primeiro a segurança. Depois, só o que falta.'], [13.4, 22, 'O assistente consulta a apólice deste cliente e cita a cláusula.'], [22, 27, 'Cada resposta fica guardada como dado estruturado.'], [27, 34, 'Pede as fotos pelo botão de envio. Podem chegar mais tarde.'], [34, 45.6, 'Resumo, confirmação do cliente e caso criado.'], [45.6, 52, 'No fim, os próximos passos, com as cláusulas da apólice.'], [52.4, 63, 'O caso aparece no painel do mediador, completo.']],
     },
     v3: {
       title: 'O painel do mediador', sub: 'Clientes, casos, isolamento e avaliações.',
@@ -57,8 +57,8 @@ const TXT = {
     },
     v2: {
       title: "From the client's message to the case", trace: 'Agent steps', live: 'Cases · live', isNew: 'new',
-      rows: [['FH-00041', 'Bruno Costa', 'Home', 'In progress'], ['FH-00040', 'Emma Clarke', 'Home', 'Closed']], type: 'Motor', ready: 'Ready',
-      caps: [[1, 8, 'The client writes on WhatsApp, in their own words.'], [8, 17, 'Safety first. Then only what is missing.'], [17, 25, 'Every answer is stored as structured data.'], [25, 33, "The assistant looks up this client's policy and cites the clause."], [33, 45.5, 'Summary, client confirmation and the case is created.'], [46, 57, "The case shows up on the advisor's panel, complete."]],
+      rows: [['FH-00003', 'Bruno Costa', 'Home', 'In progress'], ['FH-00002', 'Emma Clarke', 'Home', 'Closed']], type: 'Motor', ready: 'Ready',
+      caps: [[1, 6.6, 'The client writes on WhatsApp, in their own words.'], [6.6, 13.4, 'Safety first. Then only what is missing.'], [13.4, 22, "The assistant looks up this client's policy and cites the clause."], [22, 27, 'Every answer is stored as structured data.'], [27, 34, 'It asks for photos through the upload button. They can come later.'], [34, 45.6, 'Summary, client confirmation and the case is created.'], [45.6, 52, "Then the next steps, with the policy's clauses."], [52.4, 63, "The case shows up on the advisor's panel, complete."]],
     },
     v3: {
       title: 'The advisor panel', sub: 'Clients, cases, isolation and evaluations.',
@@ -138,10 +138,10 @@ function chatAt(st: Story, times: number[], t: number, upTo = st.chat.length) {
 
 function V1({ x, st, t }: { x: T; st: Story; t: number }) {
   const v = x.v1;
-  const times = [18.9, 20.6, 22.0, 99, 99, 23.1, 24.4, 25.3, 26.2, 27.6, 99, 28.6, 29.3];
-  const order = [0, 1, 2, 5, 6, 7, 8, 9, 11, 12];
+  // A short cut of the conversation: first message, safety, clause, summary, confirmation, case.
+  const order = [0, 1, 2, 3, 4, 9, 10, 11];
   const short = { ...st, chat: order.map((i) => st.chat[i]) };
-  const c = chatAt(short, order.map((i) => times[i]), t);
+  const c = chatAt(short, [18.9, 20.2, 22.6, 23.4, 24.4, 26.0, 27.6, 28.6], t);
   return (
     <Frame x={x} t={t} caps={v.caps}>
       <Scene t={t} a={0} b={5}><TitleCard title={fill(v.title, st)} sub={v.sub} t={t} at={0.3} /></Scene>
@@ -180,28 +180,28 @@ function V1({ x, st, t }: { x: T; st: Story; t: number }) {
 
 function V2({ x, st, t }: { x: T; st: Story; t: number }) {
   const v = x.v2;
-  const times = [3.6, 6.2, 8.6, 11.2, 16.2, 19.4, 22.8, 25.6, 27.6, 32.4, 35.6, 40.2, 42.6];
+  const times = [3.6, 7.0, 13.0, 14.6, 16.4, 23.0, 26.4, 27.4, 33.0, 36.4, 43.0, 44.6, 46.4];
   const c = chatAt(st, times, t);
   const last = c.count - 1;
   const shown = st.fields.filter(([, , at]) => at <= last).length;
   const steps: [number, string][] = [
-    [6.2, 'llm  turn 1 · step 1'],
-    [9.0, 'guardar_dato_caso(feridos, "não")'],
-    [16.6, 'guardar_dato_caso(data_hora · local · danos · terceiros)'],
-    [23.2, 'guardar_dato_caso(declaracao_amigavel · veiculo_circula)'],
-    [25.6, 'consultar_poliza(…) → [AUTO-2.2]'],
-    [27.9, 'pedir_documento(fotos)'],
-    [42.6, 'crear_caso(confirmado=true) → ' + st.caseRef],
+    [5.9, 'llm  turn 1 · step 1'],
+    [13.3, 'guardar_dato_caso(feridos · declaracao_amigavel · data_hora · local)'],
+    [14.6, 'consultar_poliza(…) → [AUTO-2.2]'],
+    [23.3, 'guardar_dato_caso(matricula · terceiros_dados · danos)'],
+    [27.4, 'pedir_documento(fotos)'],
+    [33.3, 'guardar_dato_caso(autoridades · veiculo_circula · contacto_preferido · fotos)'],
+    [44.6, 'crear_caso(confirmado=true) → ' + st.caseRef],
   ];
   const visibleSteps = steps.filter(([at]) => t >= at).slice(-4);
   return (
     <Frame x={x} t={t} caps={v.caps}>
-      <Scene t={t} a={0} b={46} className="px-12 pt-2">
+      <Scene t={t} a={0} b={52.4} className="px-12 pt-2">
         <div className="grid grid-cols-[380px_1fr] items-start gap-8">
           <PhoneChat story={st} items={c.items} draft={c.draft} typing={c.typing} label={x.phone} className="h-[540px]" />
           <div>
             <p className="mb-3 font-display text-[22px] font-semibold" style={rise(t, 0.8)}>{v.title}</p>
-            <CaseSheet story={st} labels={x.sheet} shown={shown} ready={t >= 42.6} footer={false} style={rise(t, 1.2)} />
+            <CaseSheet story={st} labels={x.sheet} shown={shown} ready={t >= 44.6} footer={false} style={rise(t, 1.2)} />
             <div className="mt-3 rounded-xl border border-ink-line bg-ink-soft px-4 py-3" style={rise(t, 5.6)}>
               <p className="mb-1.5 text-[12px] font-semibold text-ink-mute">{v.trace}</p>
               <div className="h-[94px] space-y-1 overflow-hidden font-mono text-[13px] leading-[20px] text-ink-text">
@@ -211,12 +211,12 @@ function V2({ x, st, t }: { x: T; st: Story; t: number }) {
           </div>
         </div>
       </Scene>
-      <Scene t={t} a={46} b={57.2} className="flex items-center px-12">
+      <Scene t={t} a={52.4} b={63.4} className="flex items-center px-12">
         <div className="grid w-full grid-cols-[1fr_1.2fr] items-start gap-7">
           <div className="overflow-hidden rounded-2xl border bg-card text-foreground shadow-xl">
             <p className="flex items-center gap-2 border-b px-5 py-3.5 font-display text-[18px] font-semibold">{v.live}<span className="h-2 w-2 rounded-full bg-success" /></p>
-            {t >= 47.6 && (
-              <div className="flex items-center gap-3 border-b bg-primary/10 px-5 py-4 text-[15px]" style={rise(t, 47.6)}>
+            {t >= 53.8 && (
+              <div className="flex items-center gap-3 border-b bg-primary/10 px-5 py-4 text-[15px]" style={rise(t, 53.8)}>
                 <span className="font-mono font-semibold">{st.caseRef}</span><span className="font-medium">{st.client}</span>
                 <span className="text-muted-foreground">{v.type}</span>
                 <span className="ml-auto rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">{v.ready}</span>
@@ -231,10 +231,10 @@ function V2({ x, st, t }: { x: T; st: Story; t: number }) {
               </div>
             ))}
           </div>
-          {t >= 49.6 && <CaseSheet story={st} labels={x.sheet} style={rise(t, 49.6, 0.7)} />}
+          {t >= 55.6 && <CaseSheet story={st} labels={x.sheet} style={rise(t, 55.6, 0.7)} />}
         </div>
       </Scene>
-      <Scene t={t} a={57.2} b={99}><EndCard x={x} t={t} at={57.5} /></Scene>
+      <Scene t={t} a={63.4} b={99}><EndCard x={x} t={t} at={63.7} /></Scene>
     </Frame>
   );
 }
@@ -245,7 +245,7 @@ function Box({ children, accent = false, style }: { children: ReactNode; accent?
 
 function V3({ x, st, t }: { x: T; st: Story; t: number }) {
   const v = x.v3;
-  const trace = ['llm  turn 4 · step 1', 'tool  consultar_poliza → [AUTO-2.2]', 'tool  guardar_dato_caso → ok', 'llm  turn 4 · step 2 · end_turn', 'tool  crear_caso → FH-00042'];
+  const trace = ['llm  turn 2 · step 1', 'tool  consultar_poliza → [AUTO-2.2]', 'tool  guardar_dato_caso → ok', 'llm  turn 5 · step 1', 'tool  crear_caso → ' + st.caseRef];
   return (
     <Frame x={x} t={t} caps={v.caps}>
       <Scene t={t} a={0} b={4}><TitleCard title={v.title} sub={v.sub} t={t} at={0.3} /></Scene>
@@ -322,7 +322,7 @@ function V3({ x, st, t }: { x: T; st: Story; t: number }) {
   );
 }
 
-const DUR: Record<string, number> = { '1': 44, '2': 62, '3': 56 };
+const DUR: Record<string, number> = { '1': 44, '2': 68, '3': 56 };
 const q = new URLSearchParams(location.search);
 const vid = q.get('v') ?? '1';
 const lang = (q.get('lang') === 'en' ? 'en' : 'pt') as L;

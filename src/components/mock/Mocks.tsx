@@ -1,4 +1,4 @@
-import { BatteryMedium, Camera, CheckCheck, CheckCircle2, ChevronLeft, FileDown, Mic, Phone, SendHorizontal, ShieldCheck, Signal } from 'lucide-react';
+import { BatteryMedium, Camera, CheckCheck, CheckCircle2, ChevronLeft, FileDown, Mic, Phone, SendHorizontal, ShieldCheck, Signal, Upload } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { ChatItem, Story } from '../../data/story';
 import { RichText } from '../RichText';
@@ -59,6 +59,14 @@ export function PhoneChat({
 
 export function Bubble({ item, small = false }: { item: ChatItem; small?: boolean }) {
   if (item.role === 'tool') return null;
+  if (item.role === 'upload')
+    return (
+      <div className="flex justify-start">
+        <span className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[12px] font-semibold text-[#1f7a66] shadow-sm">
+          <Upload className="h-3.5 w-3.5" /> {item.text}
+        </span>
+      </div>
+    );
   if (item.role === 'photos')
     return (
       <div className="flex justify-end gap-1.5">
@@ -104,7 +112,7 @@ export function CaseSheet({
         <span className="ml-auto text-xs text-muted-foreground">{!compact && <>{labels.client}: </>}<strong className="text-foreground">{story.client}</strong>{!compact && <> · {story.policy}</>}</span>
       </div>
       <div className={`grid gap-x-6 gap-y-0 px-5 py-3 ${compact ? '' : 'sm:grid-cols-2'}`}>
-        {(compact ? story.fields.filter((_, i) => [1, 2, 3, 6, 7, 9].includes(i)) : story.fields).map(([label, value], i) => (
+        {(compact ? story.fields.filter((_, i) => [1, 2, 3, 4, 6, 11].includes(i)) : story.fields).map(([label, value], i) => (
           <div key={label} className="flex items-baseline justify-between gap-3 border-b border-dashed py-2 text-[13px] last:border-0">
             <span className="shrink-0 text-muted-foreground">{label}</span>
             <span className={`text-right font-medium ${i < n ? '' : 'text-muted-foreground/40'}`}>{i < n ? value : '—'}</span>
