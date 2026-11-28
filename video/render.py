@@ -8,15 +8,16 @@ import asyncio, os, subprocess, sys
 from playwright.async_api import async_playwright
 
 FPS = 30
-POSTER_AT = {"1": 3.0, "2": 31.0, "3": 36.0}
+POSTER_AT = {"1": 3.0, "2": 31.0, "3": 36.0, "film": 5.9}
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "videos")
 BASE = os.environ.get("STAGE_URL", "http://127.0.0.1:5173/film.html")
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
 
 
 async def main(v: str, lang: str) -> None:
-    final = os.path.join(OUT, f"v{v}-{lang}.mp4")
-    tmp = os.path.join(OUT, f".tmp-v{v}-{lang}.mp4")
+    name = f"film-{lang}" if v == "film" else f"v{v}-{lang}"
+    final = os.path.join(OUT, f"{name}.mp4")
+    tmp = os.path.join(OUT, f".tmp-{name}.mp4")
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
         page = await browser.new_page(viewport={"width": 1280, "height": 720})
@@ -37,7 +38,7 @@ async def main(v: str, lang: str) -> None:
             raise SystemExit("ffmpeg failed")
         os.replace(tmp, final)
         await page.evaluate("t => window.__setT(t)", POSTER_AT[v])
-        await page.screenshot(path=os.path.join(OUT, f"v{v}-{lang}.jpg"), type="jpeg", quality=82)
+        await page.screenshot(path=os.path.join(OUT, f"{name}.jpg"), type="jpeg", quality=82)
         await browser.close()
     print(final, dur)
 

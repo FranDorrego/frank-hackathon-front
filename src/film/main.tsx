@@ -9,6 +9,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { AskMock, CaseSheet, PhoneChat } from '../components/mock/Mocks';
 import { STORY, type L, type Story } from '../data/story';
+import { FILM_DUR, Film } from './story';
 import '../styles/tokens.css';
 
 const cl = (x: number) => Math.max(0, Math.min(1, x));
@@ -322,7 +323,7 @@ function V3({ x, st, t }: { x: T; st: Story; t: number }) {
   );
 }
 
-const DUR: Record<string, number> = { '1': 44, '2': 68, '3': 56 };
+const DUR: Record<string, number> = { film: FILM_DUR, '1': 44, '2': 68, '3': 56 };
 const q = new URLSearchParams(location.search);
 const vid = q.get('v') ?? '1';
 const lang = (q.get('lang') === 'en' ? 'en' : 'pt') as L;
@@ -330,7 +331,7 @@ const root = createRoot(document.getElementById('stage')!);
 const draw = (t: number) =>
   flushSync(() => {
     const p = { x: TXT[lang] as T, st: STORY[lang], t };
-    root.render(vid === '2' ? <V2 {...p} /> : vid === '3' ? <V3 {...p} /> : <V1 {...p} />);
+    root.render(vid === 'film' ? <Film lang={lang} st={STORY[lang]} t={t} /> : vid === '2' ? <V2 {...p} /> : vid === '3' ? <V3 {...p} /> : <V1 {...p} />);
   });
 Object.assign(window, { __setT: draw, __dur: DUR[vid] });
 draw(Number(q.get('t') ?? 0));

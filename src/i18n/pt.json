@@ -8,7 +8,7 @@
     "evals": "Avaliações",
     "videos": "Vídeos",
     "panel": "Painel do mediador",
-    "watch": "Vídeos",
+    "watch": "Vídeo",
     "how": "Como funciona",
     "panelSec": "Painel"
   },
@@ -255,9 +255,9 @@
     "f3": "Entrega o caso completo ao mediador"
   },
   "watch": {
-    "title": "Veja o produto em três minutos",
-    "lead": "Três vídeos curtos, sem som: o problema, a conversa que vira caso e o painel do mediador.",
-    "note": "Percurso guiado com os clientes e apólices fictícios da demo.",
+    "title": "A história de um sinistro, em 100 segundos",
+    "lead": "O acidente, o que a cliente vê no WhatsApp e o que chega ao painel da mediadora.",
+    "note": "História ilustrada com os clientes e apólices fictícios da demo.",
     "play": "Ver",
     "duration": "{s} s"
   },

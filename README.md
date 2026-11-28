@@ -61,34 +61,23 @@ them as available in `public/videos/manifest.json`; missing ones show "coming so
 - The demo advisor login is public (demo data only); the panel is shared by all visitors.
 - The live case list polls every 4 s (the back end also exposes an SSE stream).
 
-## Walkthrough videos
+## Story film
 
-The three videos on the landing (`public/videos/v{1,2,3}-{pt,en}.mp4`) are guided walkthroughs, not screen
-recordings: they are rendered from `film.html` (`src/film/main.tsx`), a stage that draws the product UI as a
-pure function of time using the same components and the case in `src/data/story.ts`.
-`film.html` is not an entry of the production build.
-
-The conversation in video 2 (and its short cut in video 1) follows a real conversation with the production
-agent: case FH-00004, client Ana Ferreira, run on 2026-11-28. Every agent line in the Portuguese story is the
-agent's own text, shortened with "…" where it was long, with the clause references it actually cited
-(AUTO-6.1, AUTO-2.2, AUTO-6.5, AUTO-3.3). In that run the client said the photos would come later, so the video
-shows the upload button the agent offered, not received photos. The English story is a faithful translation of
-the same run, played by the English demo client. The collected fields and the summary come from the same case.
-Clients, policies and insurer are fictitious.
-
-Voiceover: `video/voiceover.py` generates one narration per video and language with the ElevenLabs API
-(`eleven_multilingual_v2`; texts, model and voice in `video/narration.json`) and muxes it into the rendered mp4
-(video stream copied, AAC audio starting at 0.5 s, padded to the video length). The voice files are written
-outside the repo and are not committed; the key is read from `ELEVENLABS_API_KEY` or `--key-file` and is never
-stored in the repo. The narration has not been applied to the published videos yet. With an empty `voice_id` the
-script picks a voice from `GET /v1/voices`, which needs a key with the `voices_read` permission.
+The landing shows one narrated story film per language (`public/videos/film-{pt,en}.mp4`, 100 s): the
+accident, what the client sees on WhatsApp and what the advisor receives. It is an illustrated
+walkthrough, not a screen recording: `film.html` (`src/film/story.tsx`) draws every frame as a pure
+function of time with the seeded demo data (`src/data/story.ts`). `film.html` is not an entry of the
+production build.
 
 ```bash
-npm run dev                                   # serves the stage on :5173
-python3 video/render.py 2 pt                  # needs playwright + ffmpeg; writes public/videos/v2-pt.mp4 and its poster
-ELEVENLABS_API_KEY=... python3 video/voiceover.py v2-pt   # adds the narration (omit the name for all six)
+npm run dev                                        # serves the stage on :5173
+python3 video/render.py film pt                    # needs playwright + ffmpeg; writes film-pt.mp4 and its poster
+python3 video/render.py film en
+ELEVENLABS_API_KEY=... python3 video/voiceover.py film-pt film-en   # adds the narrator
 ```
 
-Rendering again drops the audio track, so run `voiceover.py` after `render.py` (`--mux-only --audio-dir DIR`
-reuses voice files already generated). Keep `public/videos/manifest.json` (video id to seconds) in sync with the
-durations.
+Narration lives in `video/narration.json` under `film`: one text per scene with its start time. The same
+texts are the subtitles drawn on the film, so the video is understandable without sound. `voiceover.py`
+generates one voice file per scene, speeds a segment up by at most 1.15x if it is longer than its scene, and
+muxes without re-encoding the video. The key is read only from the environment or `--key-file`. The older
+three-part walkthrough stage (`?v=1|2|3`) is still in `src/film/main.tsx` but is no longer published.

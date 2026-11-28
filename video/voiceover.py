@@ -1,7 +1,8 @@
 """Adds the ElevenLabs voiceover to the rendered walkthrough videos.
 
 Usage (after video/render.py):
-  ELEVENLABS_API_KEY=... python3 video/voiceover.py                 # all six videos
+  ELEVENLABS_API_KEY=... python3 video/voiceover.py film-pt film-en  # the narrated story film (one voice file per scene)
+  ELEVENLABS_API_KEY=... python3 video/voiceover.py                 # every video in narration.json
   python3 video/voiceover.py --key-file ~/elevenlabs.key v2-pt      # one video, key read from a file
   python3 video/voiceover.py --mux-only --audio-dir /tmp/voice      # reuse voice files already generated
 
@@ -85,6 +86,35 @@ def mux(name: str, voice: str, start_at: float) -> None:
           + f", {os.path.getsize(video) / 1e6:.2f} MB")
 
 
+def film(cfg: dict, lang: str, key: str, voice: str, audio_dir: str, mux_only: bool) -> None:
+    """The story film: one voice file per scene, each placed at its scene start and fitted to its slot."""
+    name = f"film-{lang}"
+    video = os.path.join(VIDEOS, f"{name}.mp4")
+    vdur = duration(video)
+    segs = cfg["film"][lang]
+    inputs, filters, labels = [], [], []
+    for i, (start, text) in enumerate(segs):
+        mp3 = os.path.join(audio_dir, f"{name}-{i:02d}.mp3")
+        if not mux_only:
+            tts(key, voice, cfg["model_id"], text, lang, mp3)
+        slot = (segs[i + 1][0] if i + 1 < len(segs) else vdur) - start - 0.6
+        adur = duration(mp3)
+        tempo = min(max(adur / slot, 1.0), 1.15)
+        if adur / slot > 1.15:
+            print(f"warning: {name} segment {i} is {adur:.1f}s for a {slot:.1f}s scene; it will overlap the next one. Shorten the text.")
+        ms = int((start + 0.4) * 1000)
+        inputs += ["-i", mp3]
+        filters.append(f"[{i + 1}:a]" + (f"atempo={tempo:.4f}," if tempo > 1 else "") + f"adelay={ms}|{ms}[a{i}]")
+        labels.append(f"[a{i}]")
+    filters.append("".join(labels) + f"amix=inputs={len(segs)}:normalize=0,apad[a]")
+    tmp = os.path.join(VIDEOS, f".tmp-{name}.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, *inputs, "-filter_complex", ";".join(filters),
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ac", "2",
+                    "-t", f"{vdur:.3f}", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, video)
+    print(f"{name}: video {vdur:.1f}s with {len(segs)} voice segments, {os.path.getsize(video) / 1e6:.2f} MB")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("only", nargs="*", help="e.g. v2-pt (default: every entry in narration.json)")
@@ -94,17 +124,24 @@ def main() -> None:
     ap.add_argument("--mux-only", action="store_true", help="skip the API, use the mp3 files in --audio-dir")
     args = ap.parse_args()
     cfg = json.load(open(os.path.join(HERE, "narration.json"), encoding="utf-8"))
-    names = args.only or list(cfg["texts"])
+    names = args.only or [*cfg["texts"], *(f"film-{l}" for l in ("pt", "en") if "film" in cfg)]
+    films = [n for n in names if n.startswith("film-")]
+    names = [n for n in names if not n.startswith("film-")]
     os.makedirs(args.audio_dir, exist_ok=True)
     if not args.mux_only:
         key = open(os.path.expanduser(args.key_file)).read().strip() if args.key_file else os.environ.get("ELEVENLABS_API_KEY", "")
         if not key:
             sys.exit("Set ELEVENLABS_API_KEY or pass --key-file")
         voice = args.voice_id or cfg.get("voice_id") or pick_voice(key)
+    else:
+        key = voice = ""
+    if not args.mux_only:
         for name in names:
             tts(key, voice, cfg["model_id"], cfg["texts"][name], name.split("-")[1], os.path.join(args.audio_dir, f"{name}.mp3"))
     for name in names:
         mux(name, os.path.join(args.audio_dir, f"{name}.mp3"), cfg.get("start_at", 0.5))
+    for name in films:
+        film(cfg, name.split("-")[1], key, voice, args.audio_dir, args.mux_only)
     print("Update public/videos/manifest.json if a duration changed.")
 
 

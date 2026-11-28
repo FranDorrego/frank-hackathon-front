@@ -8,7 +8,7 @@
     "evals": "Evaluations",
     "videos": "Videos",
     "panel": "Advisor panel",
-    "watch": "Videos",
+    "watch": "Video",
     "how": "How it works",
     "panelSec": "Panel"
   },
@@ -255,9 +255,9 @@
     "f3": "Hands the advisor a complete case"
   },
   "watch": {
-    "title": "See the product in three minutes",
-    "lead": "Three short videos, no sound: the problem, the conversation that becomes a case, and the advisor panel.",
-    "note": "Guided walkthrough using the demo's fictitious clients and policies.",
+    "title": "The story of a claim, in 100 seconds",
+    "lead": "The accident, what the client sees on WhatsApp and what reaches the advisor's panel.",
+    "note": "Illustrated story using the demo's fictitious clients and policies.",
     "play": "Watch",
     "duration": "{s} s"
   },

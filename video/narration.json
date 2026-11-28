@@ -2,12 +2,77 @@
   "model_id": "eleven_multilingual_v2",
   "voice_id": "",
   "start_at": 0.5,
-  "texts": {
-    "v1-pt": "Quando um cliente tem um sinistro, a primeira hora perde-se a recolher dados. As mensagens ficam sem resposta e a informação chega aos bocados, ao longo de dias. O nosso assistente fala com o cliente no momento, orienta-o com base na sua própria apólice e entrega ao mediador um caso completo, pronto a tratar. A decisão continua a ser do mediador.",
-    "v1-en": "When a client has a claim, the first hour goes into collecting details. Messages go unanswered and the information arrives in pieces, over several days. Our assistant talks to the client right away, guides them using their own policy, and hands the advisor a complete case, ready to work on. The decision stays with the advisor.",
-    "v2-pt": "O cliente explica o que aconteceu, pelo WhatsApp, com as suas palavras. Primeiro, o assistente pergunta se há feridos. Depois pergunta só o que falta, pede as fotos e indica o que a apólice diz, com a cláusula à vista. Antes de criar o caso, confirma o resumo com o cliente. Em poucos minutos o caso está criado e aparece no painel do mediador.",
-    "v2-en": "The client explains what happened, on WhatsApp, in their own words. First, the assistant asks whether anyone is hurt. Then it asks only for what is missing, requests photos and points to what the policy says, with the clause in view. Before creating the case, it confirms the summary with the client. Within minutes the case is created and shows up on the advisor's dashboard.",
-    "v3-pt": "O mediador regista o cliente com o telefone e o contrato. Depois pergunta e obtém respostas com a fonte. Cada cliente tem a sua própria base de conhecimento, isolada das outras. Cada caso também. E cada passo do agente fica registado e é avaliado com casos de teste.",
-    "v3-en": "The advisor adds the client with their phone number and contract. Then the advisor asks and gets answers with the source. Every client has their own knowledge base, isolated from the rest. So does every case. And every agent step is logged and evaluated against test cases."
+  "texts": {},
+  "film": {
+    "_comment": "One narrated story film. Each segment is [scene start in seconds, text]; the voice starts 0.4 s after the scene start. The film stage reads the same texts for its subtitles.",
+    "duration": 100,
+    "pt": [
+      [
+        0,
+        "São oito e quarenta da manhã, no Porto. A Ana vai para o trabalho quando o carro da frente trava de repente. Não consegue parar a tempo."
+      ],
+      [
+        11,
+        "Ninguém se magoou. Mas, e agora? A Ana liga à sua mediadora de seguros. A Marta está noutra chamada, com mais três sinistros em cima da mesa."
+      ],
+      [
+        22,
+        "Normalmente é assim: os dados chegam aos bocados. Uma mensagem hoje, a matrícula amanhã, as fotos três dias depois. E a Marta passa a semana a ligar de volta."
+      ],
+      [
+        34,
+        "Desta vez é diferente. A Ana escreve pelo WhatsApp e o assistente responde na hora. Primeiro, a segurança: há alguém ferido? Depois pergunta só o que falta. Consulta a apólice da Ana e diz-lhe o que lá está escrito, com a cláusula à vista. Pede as fotos, mostra o resumo, e a Ana confirma."
+      ],
+      [
+        56,
+        "Em poucos minutos, o caso está criado e segue para a mediadora."
+      ],
+      [
+        62,
+        "A Marta vê o caso chegar ao painel, já completo: os dados, a cláusula citada e a conversa inteira. Pode fazer perguntas ao caso ou às apólices da cliente, e a resposta vem sempre com a fonte. A decisão continua a ser dela."
+      ],
+      [
+        80,
+        "Cada cliente tem a sua própria base de conhecimento, isolada das outras. E cada passo do assistente fica registado e é avaliado com casos de teste."
+      ],
+      [
+        91.5,
+        "Menos tempo a recolher dados, mais tempo a aconselhar. Experimente ao vivo."
+      ]
+    ],
+    "en": [
+      [
+        0,
+        "It is eight forty in the morning, in Porto. David is driving to work when the car in front brakes suddenly. He cannot stop in time."
+      ],
+      [
+        11,
+        "Nobody is hurt. But what now? David calls his insurance advisor. Marta is on another call, with three more claims on her desk."
+      ],
+      [
+        22,
+        "This is how it usually goes: the details arrive in pieces. A message today, the plate tomorrow, the photos three days later. And Marta spends the week calling back."
+      ],
+      [
+        34,
+        "This time it is different. David writes on WhatsApp and the assistant answers right away. Safety first: is anyone hurt? Then it asks only for what is missing. It looks up David's policy and tells him what it says, with the clause in view. It asks for photos, shows the summary, and David confirms."
+      ],
+      [
+        56,
+        "Within minutes, the case is created and on its way to the advisor."
+      ],
+      [
+        62,
+        "Marta sees the case arrive on her panel, already complete: the details, the clause cited and the whole conversation. She can ask the case, or the client's policies, and every answer comes with its source. The decision is still hers."
+      ],
+      [
+        80,
+        "Every client has their own knowledge base, isolated from the rest. And every step the assistant takes is logged and evaluated against test cases."
+      ],
+      [
+        91.5,
+        "Less time collecting details, more time advising. Try it live."
+      ]
+    ]
   }
 }
