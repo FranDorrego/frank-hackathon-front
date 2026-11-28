@@ -65,10 +65,30 @@ them as available in `public/videos/manifest.json`; missing ones show "coming so
 
 The three videos on the landing (`public/videos/v{1,2,3}-{pt,en}.mp4`) are guided walkthroughs, not screen
 recordings: they are rendered from `film.html` (`src/film/main.tsx`), a stage that draws the product UI as a
-pure function of time using the same components and the seeded demo data (`src/data/story.ts`).
+pure function of time using the same components and the case in `src/data/story.ts`.
 `film.html` is not an entry of the production build.
 
+The conversation in video 2 (and its short cut in video 1) follows a real conversation with the production
+agent: case FH-00004, client Ana Ferreira, run on 2026-11-28. Every agent line in the Portuguese story is the
+agent's own text, shortened with "…" where it was long, with the clause references it actually cited
+(AUTO-6.1, AUTO-2.2, AUTO-6.5, AUTO-3.3). In that run the client said the photos would come later, so the video
+shows the upload button the agent offered, not received photos. The English story is a faithful translation of
+the same run, played by the English demo client. The collected fields and the summary come from the same case.
+Clients, policies and insurer are fictitious.
+
+Voiceover: `video/voiceover.py` generates one narration per video and language with the ElevenLabs API
+(`eleven_multilingual_v2`; texts, model and voice in `video/narration.json`) and muxes it into the rendered mp4
+(video stream copied, AAC audio starting at 0.5 s, padded to the video length). The voice files are written
+outside the repo and are not committed; the key is read from `ELEVENLABS_API_KEY` or `--key-file` and is never
+stored in the repo. The narration has not been applied to the published videos yet. With an empty `voice_id` the
+script picks a voice from `GET /v1/voices`, which needs a key with the `voices_read` permission.
+
 ```bash
-npm run dev                       # serves the stage on :5173
-python3 video/render.py 2 pt      # needs playwright + ffmpeg; writes public/videos/v2-pt.mp4 and its poster
+npm run dev                                   # serves the stage on :5173
+python3 video/render.py 2 pt                  # needs playwright + ffmpeg; writes public/videos/v2-pt.mp4 and its poster
+ELEVENLABS_API_KEY=... python3 video/voiceover.py v2-pt   # adds the narration (omit the name for all six)
 ```
+
+Rendering again drops the audio track, so run `voiceover.py` after `render.py` (`--mux-only --audio-dir DIR`
+reuses voice files already generated). Keep `public/videos/manifest.json` (video id to seconds) in sync with the
+durations.
