@@ -78,16 +78,16 @@ const fill = (s: string, st: Story) => s.replace('{first}', st.first).replace('{
 function Frame({ x, t, caps, children }: { x: T; t: number; caps: readonly (readonly [number, number, string])[]; children: ReactNode }) {
   const cap = caps.find(([a, b]) => t >= a && t < b);
   return (
-    <div className="relative overflow-hidden bg-ink font-sans text-ink-text" style={{ width: 1280, height: 720 }}>
+    <div className="paper relative overflow-hidden bg-ink font-sans text-ink-text" style={{ width: 1280, height: 720 }}>
       <div className="grid-bg absolute inset-0" />
-      <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-primary/20 blur-[130px]" />
+      <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-primary/15 blur-[130px]" />
       <div className="absolute inset-x-0 top-0 flex h-[56px] items-center justify-between px-10">
         <span className="flex items-center gap-2 font-display text-[17px] font-semibold"><ShieldCheck className="h-5 w-5 text-primary" />{x.brand}</span>
         <span className="text-[13px] text-ink-mute">{x.tag}</span>
       </div>
       {children}
       {cap && (
-        <div className="absolute inset-x-0 bottom-0 flex h-[104px] items-center justify-center bg-gradient-to-t from-black/70 to-transparent px-24"
+        <div className="absolute inset-x-0 bottom-0 flex h-[104px] items-center justify-center bg-gradient-to-t from-white via-white/85 to-transparent px-24"
           style={{ opacity: ease((t - cap[0]) / 0.4) * (1 - ease((t - cap[1] + 0.35) / 0.35)) }}>
           <p className="text-center font-display text-[30px] font-medium leading-tight">{cap[2]}</p>
         </div>

@@ -42,6 +42,22 @@
   --ink-mute: 220 5% 70%;
 }
 
+/* Light presentation theme: inside .paper the "ink" surfaces become light, so the landing reads as a
+   bright page while the video stage (film.html) keeps the dark values above. */
+.paper {
+  --ink: 214 60% 97.5%;
+  --ink-soft: 0 0% 100%;
+  --ink-line: 214 28% 86%;
+  --ink-text: 222 47% 11%;
+  --ink-mute: 215 16% 38%;
+}
+.paper .text-sky-300 {
+  color: hsl(var(--primary));
+}
+.paper .bg-ink-soft\/50 {
+  background-color: hsl(0 0% 100% / 0.7);
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;

@@ -23,7 +23,7 @@ export function Landing() {
   const { t } = useI18n();
   const report = useEvalReport();
   return (
-    <div className="min-h-screen">
+    <div className="paper min-h-screen">
       <Header />
       <Hero />
       <Watch />
@@ -112,7 +112,7 @@ function Hero() {
   return (
     <section id="top" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink pt-14 text-ink-text">
       <div className="grid-bg pointer-events-none absolute inset-0 -z-10" />
-      <div className="pointer-events-none absolute -left-40 -top-20 -z-10 h-[520px] w-[520px] rounded-full bg-primary/25 blur-[130px]" />
+      <div className="pointer-events-none absolute -left-40 -top-20 -z-10 h-[520px] w-[520px] rounded-full bg-primary/15 blur-[130px]" />
       <div className="container grid flex-1 items-center gap-12 py-12 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
         <div>
           <p className="mb-6 text-sm text-ink-mute">{t('badge')}</p>
