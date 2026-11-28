@@ -1,0 +1,112 @@
+"""Adds the ElevenLabs voiceover to the rendered walkthrough videos.
+
+Usage (after video/render.py):
+  ELEVENLABS_API_KEY=... python3 video/voiceover.py                 # all six videos
+  python3 video/voiceover.py --key-file ~/elevenlabs.key v2-pt      # one video, key read from a file
+  python3 video/voiceover.py --mux-only --audio-dir /tmp/voice      # reuse voice files already generated
+
+Narration texts, model and voice live in video/narration.json. The voice files (v{n}-{lang}.mp3) are written
+to --audio-dir, outside the repo by default: raw audio is not committed. Each video keeps its video stream
+(-c:v copy) and gets an AAC track with the voice starting at `start_at` seconds, padded to the video length.
+The API key is only read from the environment or the key file and only sent as the xi-api-key header.
+Requires requests and ffmpeg/ffprobe.
+"""
+import argparse, json, os, subprocess, sys, tempfile
+
+import requests
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VIDEOS = os.path.join(HERE, "..", "public", "videos")
+API = "https://api.elevenlabs.io"
+MAX_TEMPO = 1.1
+
+
+def duration(path: str) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                         capture_output=True, text=True, check=True).stdout
+    return float(out.strip())
+
+
+def auth_fail(r: requests.Response) -> None:
+    if r.status_code in (401, 403):
+        sys.exit(f"ElevenLabs refused the key ({r.status_code}): {r.text[:300]}")
+
+
+def pick_voice(key: str) -> str:
+    """A calm premade voice that handles European Portuguese and English (needs the voices_read permission)."""
+    r = requests.get(f"{API}/v1/voices", headers={"xi-api-key": key}, timeout=30)
+    auth_fail(r)
+    r.raise_for_status()
+    voices = r.json()["voices"]
+    calm = ("calm", "soft", "warm", "narration", "narrative", "conversational", "informative")
+    def score(v):
+        labels = " ".join(str(x) for x in (v.get("labels") or {}).values()).lower()
+        langs = {l.get("language") for l in (v.get("verified_languages") or [])}
+        return (("pt" in langs) + ("en" in langs) + any(c in labels for c in calm) + (v.get("category") == "premade"))
+    best = max(voices, key=score)
+    print(f"voice: {best['name']} ({best['voice_id']})")
+    return best["voice_id"]
+
+
+def tts(key: str, voice: str, model: str, text: str, lang: str, out: str) -> None:
+    body = {"text": text, "model_id": model, "language_code": lang,
+            "voice_settings": {"stability": 0.55, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": True}}
+    headers = {"xi-api-key": key, "Accept": "audio/mpeg", "Content-Type": "application/json"}
+    url = f"{API}/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
+    r = requests.post(url, headers=headers, json=body, timeout=180)
+    if r.status_code in (400, 422) and "language" in r.text.lower():  # model without language_code support
+        body.pop("language_code")
+        r = requests.post(url, headers=headers, json=body, timeout=180)
+    auth_fail(r)
+    r.raise_for_status()
+    with open(out, "wb") as f:
+        f.write(r.content)
+
+
+def mux(name: str, voice: str, start_at: float) -> None:
+    video = os.path.join(VIDEOS, f"{name}.mp4")
+    vdur = duration(video)
+    adur = duration(voice)
+    room = vdur - start_at - 0.3
+    tempo = 1.0
+    if adur > room:
+        tempo = adur / room
+        if tempo > MAX_TEMPO:
+            sys.exit(f"{name}: the voice ({adur:.1f}s) does not fit the video ({vdur:.1f}s) even at {MAX_TEMPO}x; shorten the text")
+    ms = int(start_at * 1000)
+    chain = (f"atempo={tempo:.4f}," if tempo > 1 else "") + f"adelay={ms}|{ms},apad"
+    tmp = os.path.join(VIDEOS, f".tmp-{name}.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", voice,
+                    "-filter_complex", f"[1:a]{chain}[a]", "-map", "0:v", "-map", "[a]",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-t", f"{vdur:.3f}",
+                    "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, video)
+    print(f"{name}: video {vdur:.1f}s, voice {adur:.1f}s" + (f" at {tempo:.3f}x" if tempo > 1 else "")
+          + f", {os.path.getsize(video) / 1e6:.2f} MB")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("only", nargs="*", help="e.g. v2-pt (default: every entry in narration.json)")
+    ap.add_argument("--key-file", help="file holding the ElevenLabs API key (default: $ELEVENLABS_API_KEY)")
+    ap.add_argument("--voice-id", help="overrides narration.json voice_id")
+    ap.add_argument("--audio-dir", default=os.path.join(tempfile.gettempdir(), "frank-voice"))
+    ap.add_argument("--mux-only", action="store_true", help="skip the API, use the mp3 files in --audio-dir")
+    args = ap.parse_args()
+    cfg = json.load(open(os.path.join(HERE, "narration.json"), encoding="utf-8"))
+    names = args.only or list(cfg["texts"])
+    os.makedirs(args.audio_dir, exist_ok=True)
+    if not args.mux_only:
+        key = open(os.path.expanduser(args.key_file)).read().strip() if args.key_file else os.environ.get("ELEVENLABS_API_KEY", "")
+        if not key:
+            sys.exit("Set ELEVENLABS_API_KEY or pass --key-file")
+        voice = args.voice_id or cfg.get("voice_id") or pick_voice(key)
+        for name in names:
+            tts(key, voice, cfg["model_id"], cfg["texts"][name], name.split("-")[1], os.path.join(args.audio_dir, f"{name}.mp3"))
+    for name in names:
+        mux(name, os.path.join(args.audio_dir, f"{name}.mp3"), cfg.get("start_at", 0.5))
+    print("Update public/videos/manifest.json if a duration changed.")
+
+
+if __name__ == "__main__":
+    main()

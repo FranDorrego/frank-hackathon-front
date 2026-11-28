@@ -1,0 +1,13 @@
+{
+  "model_id": "eleven_multilingual_v2",
+  "voice_id": "",
+  "start_at": 0.5,
+  "texts": {
+    "v1-pt": "Quando um cliente tem um sinistro, a primeira hora perde-se a recolher dados. As mensagens ficam sem resposta e a informação chega aos bocados, ao longo de dias. O nosso assistente fala com o cliente no momento, orienta-o com base na sua própria apólice e entrega ao mediador um caso completo, pronto a tratar. A decisão continua a ser do mediador.",
+    "v1-en": "When a client has a claim, the first hour goes into collecting details. Messages go unanswered and the information arrives in pieces, over several days. Our assistant talks to the client right away, guides them using their own policy, and hands the advisor a complete case, ready to work on. The decision stays with the advisor.",
+    "v2-pt": "O cliente explica o que aconteceu, pelo WhatsApp, com as suas palavras. Primeiro, o assistente pergunta se há feridos. Depois pergunta só o que falta, pede as fotos e indica o que a apólice diz, com a cláusula à vista. Antes de criar o caso, confirma o resumo com o cliente. Em poucos minutos o caso está criado e aparece no painel do mediador.",
+    "v2-en": "The client explains what happened, on WhatsApp, in their own words. First, the assistant asks whether anyone is hurt. Then it asks only for what is missing, requests photos and points to what the policy says, with the clause in view. Before creating the case, it confirms the summary with the client. Within minutes the case is created and shows up on the advisor's dashboard.",
+    "v3-pt": "O mediador regista o cliente com o telefone e o contrato. Depois pergunta e obtém respostas com a fonte. Cada cliente tem a sua própria base de conhecimento, isolada das outras. Cada caso também. E cada passo do agente fica registado e é avaliado com casos de teste.",
+    "v3-en": "The advisor adds the client with their phone number and contract. Then the advisor asks and gets answers with the source. Every client has their own knowledge base, isolated from the rest. So does every case. And every agent step is logged and evaluated against test cases."
+  }
+}
