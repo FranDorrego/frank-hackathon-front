@@ -227,8 +227,8 @@ export function ChatDemo() {
       </div>
 
       {/* phone-like chat */}
-      <div className="flex h-[600px] max-h-[78vh] flex-col overflow-hidden rounded-2xl border border-ink-line bg-ink-soft shadow-2xl">
-        <div className="flex items-center justify-between gap-2 border-b border-ink-line bg-ink px-4 py-3">
+      <div className="flex h-[600px] max-h-[78vh] flex-col overflow-hidden rounded-[28px] border-[6px] border-slate-900 bg-[#ece5dd] shadow-2xl">
+        <div className="flex items-center justify-between gap-2 bg-[#1f7a66] px-4 py-3 text-white [&_p]:!text-white">
           <div className="min-w-0">
             <p className="truncate text-xs text-ink-mute">{t('demo.talkingAs')}</p>
             <p className="truncate text-sm font-semibold text-ink-text">
@@ -236,7 +236,7 @@ export function ChatDemo() {
             </p>
           </div>
           {session && (
-            <button type="button" onClick={() => start()} className="flex shrink-0 items-center gap-1 rounded-md border border-ink-line px-2 py-1 text-xs text-ink-mute hover:text-ink-text">
+            <button type="button" onClick={() => start()} className="flex shrink-0 items-center gap-1 rounded-md border border-white/40 px-2 py-1 text-xs text-white hover:bg-white/10">
               <RotateCcw className="h-3 w-3" /> {t('demo.restart')}
             </button>
           )}
@@ -248,12 +248,12 @@ export function ChatDemo() {
               <button type="button" onClick={() => start()} className="rounded-lg bg-action px-5 py-2.5 text-sm font-semibold text-action-foreground hover:brightness-110">
                 {t('demo.start')}
               </button>
-              <p className="max-w-xs text-xs text-ink-mute">{t('demo.panelHint')}</p>
+              <p className="max-w-xs text-xs text-slate-600">{t('demo.panelHint')}</p>
             </div>
           )}
           {bubbles.map((b) =>
             b.role === 'card' && b.card ? (
-              <div key={b.id} className="animate-fade-up rounded-xl border border-success/50 bg-success/10 p-4">
+              <div key={b.id} className="animate-fade-up rounded-xl border border-success/50 bg-white p-4 shadow-sm">
                 <p className="flex items-center gap-2 text-sm font-semibold text-ink-text">
                   {b.card.kind === 'created' ? <CheckCircle2 className="h-4 w-4 text-success" /> : <ShieldAlert className="h-4 w-4 text-warning" />}
                   {b.card.kind === 'created' ? t('demo.caseCreated') : t('demo.caseEscalated')} · {b.card.reference}
@@ -267,7 +267,7 @@ export function ChatDemo() {
               <div key={b.id} className={`flex ${b.role === 'client' ? 'justify-end' : 'justify-start'}`}>
                 <div
                   className={`max-w-[85%] animate-fade-up rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                    b.role === 'client' ? 'rounded-br-sm bg-primary text-white' : 'rounded-bl-sm bg-ink text-ink-text'
+                    b.role === 'client' ? 'rounded-br-sm bg-[#d7f8c8] text-slate-900 shadow-sm' : 'rounded-bl-sm bg-white text-slate-900 shadow-sm'
                   }`}
                 >
                   {b.text ? <RichText text={b.text} /> : <TypingDots label={t('demo.typing')} />}
@@ -278,7 +278,7 @@ export function ChatDemo() {
               </div>
             ),
           )}
-          {toolStatus && <p className="pl-2 text-xs italic text-ink-mute">{toolStatus}</p>}
+          {toolStatus && <p className="pl-2 text-xs italic text-slate-600">{toolStatus}</p>}
         </div>
 
         {uploadAsk && (
@@ -290,7 +290,7 @@ export function ChatDemo() {
         {pending.length > 0 && <p className="border-t border-ink-line px-4 py-1.5 text-xs text-ink-mute">📎 {pending.map((p) => p.name).join(', ')}</p>}
 
         <form
-          className="flex items-end gap-2 border-t border-ink-line bg-ink p-2.5"
+          className="flex items-end gap-2 border-t border-black/10 bg-[#f0f0f0] p-2.5"
           onSubmit={(e) => {
             e.preventDefault();
             send(input);

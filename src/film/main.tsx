@@ -21,7 +21,7 @@ const typed = (text: string, t: number, from: number, to: number) => text.slice(
 
 const TXT = {
   pt: {
-    brand: 'Assistente de Sinistros', tag: 'Percurso guiado · dados fictícios', phone: 'Assistente de sinistros',
+    brand: 'Assistente de Sinistros', tag: 'Percurso guiado · dados fictícios', phone: 'Mediação Demo · Sinistros',
     sheet: { status: 'Pronto para o mediador', pending: 'Em conversa', collected: 'Dados recolhidos', clause: 'Cláusula da apólice citada', summary: 'Resumo', pdf: 'PDF', json: 'JSON', client: 'Cliente' },
     end: 'Experimente ao vivo', endNote: 'Projeto independente para o FRANK Hackathon. Clientes, apólices e seguradora fictícios.',
     v1: {
@@ -33,7 +33,7 @@ const TXT = {
     v2: {
       title: 'Da mensagem do cliente ao caso', trace: 'Passos do agente', live: 'Casos · ao vivo', isNew: 'novo',
       rows: [['FH-00041', 'Bruno Costa', 'Habitação', 'Em tratamento'], ['FH-00040', 'Emma Clarke', 'Habitação', 'Fechado']], type: 'Automóvel', ready: 'Pronto',
-      caps: [[1, 8, 'O cliente conta o que aconteceu, com as suas palavras.'], [8, 17, 'Primeiro a segurança. Depois, só o que falta.'], [17, 25, 'Cada resposta fica guardada como dado estruturado.'], [25, 33, 'O assistente consulta a apólice deste cliente e cita a cláusula.'], [33, 45.5, 'Resumo, confirmação do cliente e caso criado.'], [46, 57, 'O caso aparece no painel do mediador, completo.']],
+      caps: [[1, 8, 'O cliente escreve pelo WhatsApp, com as suas palavras.'], [8, 17, 'Primeiro a segurança. Depois, só o que falta.'], [17, 25, 'Cada resposta fica guardada como dado estruturado.'], [25, 33, 'O assistente consulta a apólice deste cliente e cita a cláusula.'], [33, 45.5, 'Resumo, confirmação do cliente e caso criado.'], [46, 57, 'O caso aparece no painel do mediador, completo.']],
     },
     v3: {
       title: 'O painel do mediador', sub: 'Clientes, casos, isolamento e avaliações.',
@@ -46,7 +46,7 @@ const TXT = {
     },
   },
   en: {
-    brand: 'Claims Assistant', tag: 'Guided walkthrough · fictitious data', phone: 'Claims assistant',
+    brand: 'Claims Assistant', tag: 'Guided walkthrough · fictitious data', phone: 'Demo Brokers · Claims',
     sheet: { status: 'Ready for the advisor', pending: 'In conversation', collected: 'Collected data', clause: 'Policy clause cited', summary: 'Summary', pdf: 'PDF', json: 'JSON', client: 'Client' },
     end: 'Try it live', endNote: 'Independent project for the FRANK Hackathon. Fictitious clients, policies and insurer.',
     v1: {
@@ -58,7 +58,7 @@ const TXT = {
     v2: {
       title: "From the client's message to the case", trace: 'Agent steps', live: 'Cases · live', isNew: 'new',
       rows: [['FH-00041', 'Bruno Costa', 'Home', 'In progress'], ['FH-00040', 'Emma Clarke', 'Home', 'Closed']], type: 'Motor', ready: 'Ready',
-      caps: [[1, 8, 'The client explains what happened, in their own words.'], [8, 17, 'Safety first. Then only what is missing.'], [17, 25, 'Every answer is stored as structured data.'], [25, 33, "The assistant looks up this client's policy and cites the clause."], [33, 45.5, 'Summary, client confirmation and the case is created.'], [46, 57, "The case shows up on the advisor's panel, complete."]],
+      caps: [[1, 8, 'The client writes on WhatsApp, in their own words.'], [8, 17, 'Safety first. Then only what is missing.'], [17, 25, 'Every answer is stored as structured data.'], [25, 33, "The assistant looks up this client's policy and cites the clause."], [33, 45.5, 'Summary, client confirmation and the case is created.'], [46, 57, "The case shows up on the advisor's panel, complete."]],
     },
     v3: {
       title: 'The advisor panel', sub: 'Clients, cases, isolation and evaluations.',

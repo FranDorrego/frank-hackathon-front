@@ -1,14 +1,13 @@
 import {
-  Bot, CheckCircle2, Database, FileSearch, FileText, Github, LayoutDashboard, Lock, MessageSquare, PlayCircle, RefreshCw,
+  Bot, Database, FileSearch, FileText, Github, LayoutDashboard, Lock, MessageSquare, PlayCircle, RefreshCw,
   ScrollText, ShieldCheck, Siren, Users, Workflow,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChatDemo } from '../components/ChatDemo';
 import { EvalResults, useEvalReport } from '../components/EvalResults';
-import { AskMock, CaseSheet, PhoneChat } from '../components/mock/Mocks';
-import { RichText } from '../components/RichText';
-import { STORY, type ChatItem } from '../data/story';
+import { AskMock, Bubble, CaseSheet, MSG, PhoneChat } from '../components/mock/Mocks';
+import { STORY } from '../data/story';
 import { LangSwitch } from '../components/LangSwitch';
 import { Videos } from '../components/Videos';
 import { useI18n } from '../i18n';
@@ -32,6 +31,7 @@ export function Landing() {
       <section id="demo" className="scroll-mt-16 bg-ink py-20 text-ink-text sm:py-28">
         <div className="container">
           <SectionTitle title={t('demo.title')} lead={t('demo.subtitle')} dark />
+          <p className="-mt-6 mb-8 max-w-2xl rounded-lg border-l-4 border-[#1f7a66] bg-ink-soft p-4 text-sm leading-relaxed text-ink-text">{t('demo.channelNote')}</p>
           <ChatDemo />
         </div>
       </section>
@@ -183,8 +183,8 @@ function How() {
                     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.d}</p>
                   </div>
                 </div>
-                <div className="space-y-2 rounded-xl bg-ink p-3" aria-hidden="true">
-                  {s.items.map((it, k) => <MiniBubble key={k} item={it} />)}
+                <div className={`paper space-y-1.5 rounded-xl p-3 ${MSG.wall}`} aria-hidden="true">
+                  {s.items.map((it, k) => <Bubble key={k} item={it} small />)}
                 </div>
               </li>
             ))}
@@ -192,21 +192,6 @@ function How() {
         </div>
       </div>
     </Section>
-  );
-}
-
-function MiniBubble({ item }: { item: ChatItem }) {
-  if (item.role === 'card')
-    return <div className="flex items-center gap-2 rounded-lg border border-success/50 bg-success/15 px-3 py-2 text-[12.5px] font-semibold text-ink-text"><CheckCircle2 className="h-4 w-4 text-logo-green" />{item.text}</div>;
-  if (item.role === 'tool')
-    return <div className="font-mono text-[11px] text-ink-mute">{item.text}</div>;
-  const mine = item.role === 'client';
-  return (
-    <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[92%] rounded-2xl px-3 py-2 text-[12.5px] leading-snug ${mine ? 'rounded-br-sm bg-primary text-white' : 'rounded-bl-sm bg-ink-soft text-ink-text'}`}>
-        <RichText text={item.text} />
-      </div>
-    </div>
   );
 }
 

@@ -15,7 +15,7 @@
   "badge": "Feito para o FRANK Hackathon · Winter 2026 — projeto independente",
   "hero": {
     "title": "O primeiro contacto de um sinistro, resolvido em minutos.",
-    "subtitle": "Um assistente que fala com o cliente no momento, orienta-o com base na sua própria apólice e entrega ao mediador um caso completo, pronto a tratar.",
+    "subtitle": "Um assistente que fala com o cliente pelo WhatsApp no momento, orienta-o com base na sua própria apólice e entrega ao mediador um caso completo, pronto a tratar.",
     "cta": "Experimentar ao vivo",
     "video": "Ver vídeo",
     "note": "Dados, clientes, apólices e seguradora 100% fictícios."
@@ -72,7 +72,8 @@
     "errorGeneric": "Algo correu mal. Tente de novo.",
     "errorRate": "Atingiu o limite da demo. Tente mais tarde.",
     "loading": "A carregar clientes demo…",
-    "unavailable": "A demo está temporariamente indisponível."
+    "unavailable": "A demo está temporariamente indisponível.",
+    "channelNote": "No produto, o cliente fala com o assistente pelo WhatsApp do mediador. O canal WhatsApp está implementado e desligado nesta demo pública: aqui a mesma conversa corre na web, com o mesmo agente."
   },
   "advisor": {
     "kicker": "Para o mediador",
@@ -237,7 +238,7 @@
       "": "—"
     }
   },
-  "phoneLabel": "Assistente de sinistros",
+  "phoneLabel": "Mediação Demo · Sinistros",
   "sheet": {
     "status": "Pronto para o mediador",
     "pending": "Em conversa",
@@ -249,7 +250,7 @@
     "client": "Cliente"
   },
   "heroFacts": {
-    "f1": "Responde na hora, em português e inglês",
+    "f1": "Atende no WhatsApp, na hora, em português e inglês",
     "f2": "Cita a cláusula da apólice do próprio cliente",
     "f3": "Entrega o caso completo ao mediador"
   },
@@ -269,7 +270,7 @@
     "today3": "A pergunta que o cliente mais quer ver respondida, o que diz a sua apólice, fica à espera.",
     "withTitle": "Com o assistente",
     "s1t": "O cliente conta o que aconteceu",
-    "s1d": "No chat web, com as suas palavras, à hora que for. O mesmo canal está preparado para WhatsApp.",
+    "s1d": "Pelo WhatsApp do mediador, com as suas palavras, à hora que for. Nesta demo, a mesma conversa corre no chat web.",
     "s2t": "Primeiro a segurança, depois só o que falta",
     "s2d": "Se houver feridos, manda ligar para o 112 e passa o caso ao mediador com urgência alta.",
     "s3t": "Consulta a apólice do cliente e cita a cláusula",

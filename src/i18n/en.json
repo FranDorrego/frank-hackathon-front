@@ -15,7 +15,7 @@
   "badge": "Built for the FRANK Hackathon · Winter 2026 — independent project",
   "hero": {
     "title": "The first call of a claim, handled in minutes.",
-    "subtitle": "An assistant that talks to the client right away, guides them using their own policy, and hands the advisor a complete case, ready to work on.",
+    "subtitle": "An assistant that talks to the client on WhatsApp right away, guides them using their own policy and hands the advisor a complete case, ready to work on.",
     "cta": "Try it live",
     "video": "Watch video",
     "note": "Data, clients, policies and insurer are 100% fictitious."
@@ -72,7 +72,8 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "errorRate": "You reached the demo limit. Please try later.",
     "loading": "Loading demo clients…",
-    "unavailable": "The demo is temporarily unavailable."
+    "unavailable": "The demo is temporarily unavailable.",
+    "channelNote": "In the product, the client talks to the assistant on the advisor's WhatsApp. The WhatsApp channel is implemented and switched off in this public demo: here the same conversation runs on the web, with the same agent."
   },
   "advisor": {
     "kicker": "For the advisor",
@@ -237,7 +238,7 @@
       "": "—"
     }
   },
-  "phoneLabel": "Claims assistant",
+  "phoneLabel": "Demo Brokers · Claims",
   "sheet": {
     "status": "Ready for the advisor",
     "pending": "In conversation",
@@ -249,7 +250,7 @@
     "client": "Client"
   },
   "heroFacts": {
-    "f1": "Answers right away, in Portuguese and English",
+    "f1": "Answers on WhatsApp right away, in Portuguese and English",
     "f2": "Cites the clause from the client's own policy",
     "f3": "Hands the advisor a complete case"
   },
@@ -269,7 +270,7 @@
     "today3": "The question the client most wants answered, what their policy says, is left waiting.",
     "withTitle": "With the assistant",
     "s1t": "The client explains what happened",
-    "s1d": "In the web chat, in their own words, at any hour. The same channel is ready for WhatsApp.",
+    "s1d": "On the advisor's WhatsApp, in their own words, at any hour. In this demo the same conversation runs in the web chat.",
     "s2t": "Safety first, then only what is missing",
     "s2d": "If anyone is hurt it tells them to call 112 and passes the case to the advisor as high urgency.",
     "s3t": "Looks up the client's policy and cites the clause",
