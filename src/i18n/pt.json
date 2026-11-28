@@ -12,7 +12,7 @@
     "how": "Como funciona",
     "panelSec": "Painel"
   },
-  "badge": "Feito para o FRANK Hackathon · Winter 2026 — projeto independente",
+  "badge": "FRANK Hackathon · Winter 2026",
   "hero": {
     "title": "O primeiro contacto de um sinistro, resolvido em minutos.",
     "subtitle": "Um assistente que fala com o cliente pelo WhatsApp no momento, orienta-o com base na sua própria apólice e entrega ao mediador um caso completo, pronto a tratar.",
@@ -259,7 +259,8 @@
     "lead": "O acidente, o que a cliente vê no WhatsApp e o que chega ao painel da mediadora.",
     "note": "História ilustrada com os clientes e apólices fictícios da demo.",
     "play": "Ver",
-    "duration": "{s} s"
+    "duration": "{s} s",
+    "sound": "Ativar som"
   },
   "how": {
     "title": "Do primeiro minuto ao caso pronto",
@@ -287,5 +288,66 @@
   },
   "proof": {
     "title": "Como sabemos que funciona"
+  },
+  "arch": {
+    "title": "Como funciona por dentro",
+    "lead": "Um backend simples que organiza o trabalho, e uma base de conhecimento por cliente. Tudo corre em serviços da ArduMaker.",
+    "n1t": "Cliente",
+    "n1d": "WhatsApp do mediador",
+    "n2t": "Canal",
+    "n2d": "WhatsApp da ArduMaker + n8n",
+    "n3t": "Backend",
+    "n3d": "Django: o agente e as suas ferramentas",
+    "n4t": "Mediador",
+    "n4d": "Painel com o caso completo",
+    "m1t": "Modelo",
+    "m1d": "Claude, pela API da Anthropic",
+    "m2t": "RAG por cliente",
+    "m2d": "API de RAG da ArduMaker",
+    "m3t": "Dados",
+    "m3d": "PostgreSQL: casos, conversa e traço",
+    "m4t": "Pós-caso",
+    "m4d": "n8n: RAG do caso e aviso ao mediador",
+    "vps": "Um VPS da ArduMaker aloja o site, o backend, a base de dados e o n8n, com domínio e SSL.",
+    "s1": "A mensagem entra pelo canal e chega ao backend.",
+    "s2": "O backend identifica o cliente pelo telefone e escolhe a base de conhecimento dele.",
+    "s3": "O agente conversa: pergunta, guarda os dados e consulta a apólice.",
+    "s4": "Com o resumo confirmado, cria o caso.",
+    "s5": "O n8n monta o RAG do caso e avisa o mediador.",
+    "s6": "O mediador abre o caso no painel e decide.",
+    "wa": "O canal WhatsApp está implementado e desligado na demo pública: aqui a conversa entra pela web, pelo mesmo caminho."
+  },
+  "rag": {
+    "title": "Uma base de conhecimento por cliente",
+    "lead": "Cada cliente tem o seu próprio RAG na ArduMaker, com as suas apólices. Cada caso ganha outro, com a conversa e os dados. Não há um índice comum.",
+    "p1t": "Quem escolhe é o servidor",
+    "p1d": "A base resolve-se a partir da sessão. O modelo nunca recebe nem escolhe um identificador, por isso uma instrução maliciosa não o pode apontar para outro cliente.",
+    "p2t": "Embeddings pelo Router IA",
+    "p2d": "Os RAG usam a chave do Router IA da ArduMaker (OpenRouter) para indexar e pesquisar os documentos.",
+    "p3t": "Um backend que só organiza",
+    "p3d": "Recebe a mensagem, corre o ciclo do agente (no máximo 6 passos por turno), executa 5 ferramentas, guarda tudo e regista cada passo.",
+    "test": "Teste de isolamento em produção",
+    "cross": "consultas cruzadas",
+    "leaks": "fugas",
+    "clients": "RAG de clientes ativos",
+    "caseRag": "RAG do caso"
+  },
+  "results": {
+    "title": "O que medimos",
+    "lead": "O agente real, contra um cliente simulado, em 12 casos de teste. Mostramos também o que falhou.",
+    "passed": "casos passaram",
+    "time": "do primeiro contacto ao caso criado",
+    "timeNote": "Medido nos casos 1, 6 e 9 com um cliente simulado que responde de imediato. Antes: estimativa de uma chamada de ~15 min e 2 a 3 contactos ao longo de 1 a 3 dias.",
+    "isolation": "fugas em {n} consultas cruzadas",
+    "failed": "O que falhou",
+    "report": "Relatório completo"
+  },
+  "credits": {
+    "title": "Feito por Franco Dorrego",
+    "lead": "Projeto para o FRANK Hackathon, perfil Engenheiro de software.",
+    "portfolio": "Portefólio e contacto",
+    "company": "Infraestrutura: ArduMaker",
+    "repos": "Código",
+    "claude": "Desenhado e construído com a ajuda do Claude, da Anthropic."
   }
 }

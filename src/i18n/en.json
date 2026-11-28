@@ -12,7 +12,7 @@
     "how": "How it works",
     "panelSec": "Panel"
   },
-  "badge": "Built for the FRANK Hackathon · Winter 2026 — independent project",
+  "badge": "FRANK Hackathon · Winter 2026",
   "hero": {
     "title": "The first call of a claim, handled in minutes.",
     "subtitle": "An assistant that talks to the client on WhatsApp right away, guides them using their own policy and hands the advisor a complete case, ready to work on.",
@@ -259,7 +259,8 @@
     "lead": "The accident, what the client sees on WhatsApp and what reaches the advisor's panel.",
     "note": "Illustrated story using the demo's fictitious clients and policies.",
     "play": "Watch",
-    "duration": "{s} s"
+    "duration": "{s} s",
+    "sound": "Turn sound on"
   },
   "how": {
     "title": "From the first minute to a finished case",
@@ -287,5 +288,66 @@
   },
   "proof": {
     "title": "How we know it works"
+  },
+  "arch": {
+    "title": "How it works inside",
+    "lead": "A simple backend that organises the work, and one knowledge base per client. Everything runs on ArduMaker services.",
+    "n1t": "Client",
+    "n1d": "The advisor's WhatsApp",
+    "n2t": "Channel",
+    "n2d": "ArduMaker WhatsApp + n8n",
+    "n3t": "Backend",
+    "n3d": "Django: the agent and its tools",
+    "n4t": "Advisor",
+    "n4d": "Panel with the complete case",
+    "m1t": "Model",
+    "m1d": "Claude, through the Anthropic API",
+    "m2t": "RAG per client",
+    "m2d": "ArduMaker RAG API",
+    "m3t": "Data",
+    "m3d": "PostgreSQL: cases, conversation and trace",
+    "m4t": "After the case",
+    "m4d": "n8n: case RAG and advisor notice",
+    "vps": "One ArduMaker VPS hosts the site, the backend, the database and n8n, with domain and SSL.",
+    "s1": "The message comes in through the channel and reaches the backend.",
+    "s2": "The backend identifies the client by phone number and picks that client's knowledge base.",
+    "s3": "The agent talks: it asks, stores the answers and looks up the policy.",
+    "s4": "Once the summary is confirmed, it creates the case.",
+    "s5": "n8n builds the case RAG and notifies the advisor.",
+    "s6": "The advisor opens the case on the panel and decides.",
+    "wa": "The WhatsApp channel is implemented and switched off in the public demo: here the conversation comes in through the web, along the same path."
+  },
+  "rag": {
+    "title": "One knowledge base per client",
+    "lead": "Every client has their own RAG on ArduMaker, holding their policies. Every case gets another one, with the conversation and its data. There is no shared index.",
+    "p1t": "The server chooses",
+    "p1d": "The knowledge base is resolved from the session. The model never receives or picks an identifier, so a malicious instruction cannot point it at another client.",
+    "p2t": "Embeddings through Router IA",
+    "p2d": "The RAGs use ArduMaker's Router IA key (OpenRouter) to index and search the documents.",
+    "p3t": "A backend that only organises",
+    "p3d": "It receives the message, runs the agent loop (at most 6 steps per turn), executes 5 tools, stores everything and logs every step.",
+    "test": "Isolation test in production",
+    "cross": "cross queries",
+    "leaks": "leaks",
+    "clients": "active client RAGs",
+    "caseRag": "Case RAG"
+  },
+  "results": {
+    "title": "What we measured",
+    "lead": "The real agent, against a simulated client, in 12 test cases. We also show what failed.",
+    "passed": "cases passed",
+    "time": "from first contact to case created",
+    "timeNote": "Measured on cases 1, 6 and 9 with a simulated client that answers immediately. Before: an estimate of a ~15 min call plus 2 to 3 follow-ups over 1 to 3 days.",
+    "isolation": "leaks in {n} cross queries",
+    "failed": "What failed",
+    "report": "Full report"
+  },
+  "credits": {
+    "title": "Made by Franco Dorrego",
+    "lead": "A project for the FRANK Hackathon, Software Engineer profile.",
+    "portfolio": "Portfolio and contact",
+    "company": "Infrastructure: ArduMaker",
+    "repos": "Code",
+    "claude": "Designed and built with the help of Claude, by Anthropic."
   }
 }

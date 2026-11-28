@@ -104,3 +104,19 @@ body {
 .prose-chat p + p {
   margin-top: 0.5rem;
 }
+
+/* slide deck */
+.deck-slide {
+  transition: transform 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-slide { transition: none; }
+}
+/* the film melts into the page: soft edges instead of a frame */
+.film-blend {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 3.5%, #000 96.5%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 4%, #000 96%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 3.5%, #000 96.5%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 4%, #000 96%, transparent 100%);
+  mask-composite: intersect;
+}

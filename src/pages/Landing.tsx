@@ -1,15 +1,13 @@
-import {
-  Bot, Database, FileSearch, FileText, Github, LayoutDashboard, Lock, MessageSquare, PlayCircle, RefreshCw,
-  ScrollText, ShieldCheck, Siren, Users, Workflow,
-} from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ArrowDown, ArrowRight, Bot, Database, ExternalLink, Github, LayoutDashboard, Lock, MessageSquare, MonitorSmartphone, PlayCircle, Server, ShieldCheck, Smartphone, Workflow, XCircle } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChatDemo } from '../components/ChatDemo';
-import { EvalResults, useEvalReport } from '../components/EvalResults';
-import { AskMock, Bubble, CaseSheet, MSG, PhoneChat } from '../components/mock/Mocks';
-import { STORY } from '../data/story';
+import { Deck, useDeck, type Slide } from '../components/Deck';
+import { useEvalReport, type EvalReport } from '../components/EvalResults';
 import { LangSwitch } from '../components/LangSwitch';
-import { Videos } from '../components/Videos';
+import { AskMock, CaseSheet, PhoneChat } from '../components/mock/Mocks';
+import { FilmSlide } from '../components/Videos';
+import { STORY } from '../data/story';
 import { useI18n } from '../i18n';
 
 const REPOS = [
@@ -18,86 +16,42 @@ const REPOS = [
   { name: 'frank-hackathon-n8n', url: 'https://github.com/FranDorrego/frank-hackathon-n8n' },
 ];
 
+/** The landing is a presentation: one full-screen slide per section. */
 export function Landing() {
-  const { t } = useI18n();
   const report = useEvalReport();
-  return (
-    <div className="paper min-h-screen">
-      <Header />
-      <Hero />
-      <Watch />
-      <How />
-
-      <section id="demo" className="scroll-mt-16 bg-ink py-20 text-ink-text sm:py-28">
-        <div className="container">
-          <SectionTitle title={t('demo.title')} lead={t('demo.subtitle')} dark />
-          <p className="-mt-6 mb-8 max-w-2xl rounded-lg border-l-4 border-[#1f7a66] bg-ink-soft p-4 text-sm leading-relaxed text-ink-text">{t('demo.channelNote')}</p>
-          <ChatDemo />
-        </div>
-      </section>
-
-      <PanelShow />
-
-      <Section id="isolation" title={t('isolation.title')} muted>
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
-          <div className="max-w-[62ch] space-y-4 text-[15px] leading-relaxed text-muted-foreground">
-            <p>{t('isolation.p')}</p>
-            <p className="rounded-lg border-l-4 border-primary bg-card p-4 text-foreground">{t('isolation.test')}</p>
-          </div>
-          <IsolationDiagram />
-        </div>
-      </Section>
-
-      <section id="engineering" className="scroll-mt-16 bg-ink py-20 text-ink-text sm:py-28">
-        <div className="container">
-          <SectionTitle title={t('engineering.title')} dark />
-          <Engineering />
-        </div>
-      </section>
-
-      <Section id="evals" title={t('evals.title')} lead={t('evals.subtitle')}>
-        <EvalResults report={report} />
-        <a href="https://github.com/FranDorrego/frank-hackathon-back/tree/main/evals/reports" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline" target="_blank" rel="noreferrer">
-          {t('evals.repo')}
-        </a>
-        <h3 className="mb-5 mt-14 font-display text-2xl font-semibold tracking-tight">{t('beforeAfter.title')}</h3>
-        <BeforeAfter times={report?.summary?.intake_times_s} />
-      </Section>
-
-      <Footer />
-    </div>
-  );
+  const slides: Slide[] = [
+    { id: 'top', node: <Hero />, className: 'bg-ink' },
+    { id: 'video', node: <Film />, className: 'bg-ink' },
+    { id: 'demo', node: <Demo />, className: 'bg-ink' },
+    { id: 'architecture', node: <Architecture />, className: 'bg-background' },
+    { id: 'rag', node: <Rag report={report} />, className: 'bg-ink' },
+    { id: 'panel-show', node: <PanelShow />, className: 'bg-background' },
+    { id: 'results', node: <Results report={report} />, className: 'bg-ink' },
+    { id: 'credits', node: <Credits />, className: 'bg-background' },
+  ];
+  return <div className="paper"><Deck slides={slides} header={<Header />} /></div>;
 }
 
 function useStory() {
   const { lang, t } = useI18n();
-  const story = STORY[lang];
   const sheetLabels = {
     status: t('sheet.status'), pending: t('sheet.pending'), collected: t('sheet.collected'), clause: t('sheet.clause'),
     summary: t('sheet.summary'), pdf: t('sheet.pdf'), json: t('sheet.json'), client: t('sheet.client'),
   };
-  return { story, sheetLabels };
+  return { story: STORY[lang], sheetLabels };
 }
 
 function Header() {
   const { t } = useI18n();
-  const links = [
-    ['watch', t('nav.watch')], ['how', t('nav.how')], ['demo', t('nav.demo')], ['panel-show', t('nav.panelSec')],
-    ['engineering', t('nav.engineering')], ['evals', t('nav.evals')],
-  ];
+  const { go } = useDeck();
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-ink-line/60 bg-ink/85 backdrop-blur">
+    <header className="absolute inset-x-0 top-0 z-40">
       <div className="container flex h-14 items-center justify-between gap-4">
-        <a href="#top" className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink-text">
-          <ShieldCheck className="h-5 w-5 text-primary" /> <span className="hidden sm:inline">Assistente de Sinistros</span>
-        </a>
-        <nav className="hidden items-center gap-6 text-sm text-ink-mute lg:flex">
-          {links.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="hover:text-ink-text">{label}</a>
-          ))}
-        </nav>
+        <button type="button" onClick={() => go(0)} className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink-text">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-primary" /> <span className="whitespace-nowrap">Assistente de Sinistros</span>
+        </button>
         <div className="flex items-center gap-3">
-          <Link to="/panel" className="hidden rounded-md border border-ink-line px-3 py-1.5 text-sm font-medium text-ink-text hover:border-ink-mute sm:inline">{t('nav.panel')}</Link>
+          <Link to="/panel" className="whitespace-nowrap rounded-md border border-ink-line bg-white/70 px-3 py-1.5 text-sm font-medium text-ink-text hover:border-ink-mute"><span className="sm:hidden">{t('panel.cases')}</span><span className="hidden sm:inline">{t('nav.panel')}</span></Link>
           <LangSwitch dark />
         </div>
       </div>
@@ -105,302 +59,291 @@ function Header() {
   );
 }
 
+/** Slide body: fills the screen, centres its content and leaves room for the header. */
+function Body({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`container flex min-h-[100svh] flex-col justify-center pb-14 pt-[4.5rem] ${className}`}>{children}</div>;
+}
+
+function Title({ title, lead }: { title: string; lead?: string }) {
+  return (
+    <div className="mb-[clamp(1rem,3.5vh,2.5rem)] max-w-3xl">
+      <h2 className="font-display text-[clamp(1.7rem,2.2vh+1.6vw,3rem)] font-semibold leading-[1.08] tracking-tight">{title}</h2>
+      {lead && <p className="mt-3 max-w-2xl text-[clamp(0.95rem,0.6vh+0.7vw,1.15rem)] leading-relaxed text-muted-foreground">{lead}</p>}
+    </div>
+  );
+}
+
 function Hero() {
   const { t } = useI18n();
+  const { go } = useDeck();
   const { story, sheetLabels } = useStory();
-  const chat = [story.chat[0], story.chat[1], story.chat[2], story.chat[3], story.chat[4], story.chat[11]];
+  const chat = story.chat.filter((c) => c.role === 'client' || c.role === 'card').slice(0, 1).concat(story.chat.filter((c) => c.role === 'agent').slice(0, 1), story.chat.filter((c) => c.role === 'card'));
   return (
-    <section id="top" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink pt-14 text-ink-text">
+    <div className="relative isolate min-h-[100svh]">
       <div className="grid-bg pointer-events-none absolute inset-0 -z-10" />
       <div className="pointer-events-none absolute -left-40 -top-20 -z-10 h-[520px] w-[520px] rounded-full bg-primary/15 blur-[130px]" />
-      <div className="container grid flex-1 items-center gap-12 py-12 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
-        <div>
-          <p className="mb-6 text-sm text-ink-mute">{t('badge')}</p>
-          <h1 className="font-display text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl xl:text-[4.4rem]">{t('hero.title')}</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-mute">{t('hero.subtitle')}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#demo" className="inline-flex items-center gap-2 rounded-lg bg-action px-5 py-3 text-[15px] font-semibold text-action-foreground shadow-lg shadow-primary/25 hover:brightness-110">
-              <MessageSquare className="h-4 w-4" /> {t('hero.cta')}
-            </a>
-            <a href="#watch" className="inline-flex items-center gap-2 rounded-lg border border-ink-line bg-ink-soft px-5 py-3 text-[15px] font-semibold text-ink-text hover:border-ink-mute">
-              <PlayCircle className="h-4 w-4" /> {t('hero.video')}
-            </a>
+      <Body>
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
+          <div>
+            <p className="mb-5 text-sm font-medium text-ink-mute">{t('badge')}</p>
+            <h1 className="font-display text-[clamp(2.3rem,4vh+2.4vw,4.6rem)] font-semibold leading-[1.02] tracking-tight">{t('hero.title')}</h1>
+            <p className="mt-5 max-w-xl text-[clamp(1rem,0.8vh+0.7vw,1.2rem)] leading-relaxed text-ink-mute">{t('hero.subtitle')}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button type="button" onClick={() => go('video')} className="inline-flex items-center gap-2 rounded-lg bg-action px-5 py-3 text-[15px] font-semibold text-action-foreground shadow-lg shadow-primary/25 hover:brightness-110">
+                <PlayCircle className="h-4 w-4" /> {t('hero.video')}
+              </button>
+              <button type="button" onClick={() => go('demo')} className="inline-flex items-center gap-2 rounded-lg border border-ink-line bg-ink-soft px-5 py-3 text-[15px] font-semibold text-ink-text hover:border-ink-mute">
+                <MessageSquare className="h-4 w-4" /> {t('hero.cta')}
+              </button>
+            </div>
+          </div>
+          <div className="relative mx-auto hidden h-[min(540px,64vh)] w-full max-w-[620px] sm:block" aria-hidden="true">
+            <PhoneChat story={story} items={chat} label={t('phoneLabel')} className="absolute left-0 top-0 h-full w-[300px]" />
+            <CaseSheet story={story} labels={sheetLabels} compact className="absolute bottom-2 right-0 w-[350px]" />
           </div>
         </div>
-        <div className="relative mx-auto h-[540px] w-full max-w-[620px]" aria-hidden="true">
-          <PhoneChat story={story} items={chat} label={t('phoneLabel')} className="absolute left-0 top-0 h-[520px] w-[300px] sm:w-[320px]" />
-          <CaseSheet story={story} labels={sheetLabels} compact className="absolute bottom-2 right-0 hidden w-[350px] sm:block" />
-        </div>
-      </div>
-      <div className="border-t border-ink-line/70 bg-ink-soft/50">
-        <ul className="container grid gap-x-8 gap-y-2 py-5 text-sm text-ink-text sm:grid-cols-3">
-          {[t('heroFacts.f1'), t('heroFacts.f2'), t('heroFacts.f3')].map((f) => (
-            <li key={f} className="flex items-center gap-2.5"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-logo-green" />{f}</li>
-          ))}
-        </ul>
-        <p className="container pb-4 text-xs text-ink-mute">{t('hero.note')}</p>
-      </div>
-    </section>
+      </Body>
+      <button type="button" onClick={() => go(1)} aria-label={t('hero.video')} className="absolute bottom-5 left-1/2 flex h-10 w-10 -translate-x-1/2 animate-bounce items-center justify-center rounded-full border border-ink-line bg-white/80 text-ink-mute">
+        <ArrowDown className="h-4 w-4" />
+      </button>
+    </div>
   );
 }
 
-function Watch() {
+function Film() {
+  const { active } = useDeck();
+  return <div className="h-full"><FilmSlide active={active('video')} /></div>;
+}
+
+function Demo() {
   const { t } = useI18n();
   return (
-    <Section id="watch" title={t('watch.title')} lead={t('watch.lead')}>
-      <Videos />
-    </Section>
+    <Body>
+      <Title title={t('demo.title')} lead={t('demo.channelNote')} />
+      <ChatDemo />
+    </Body>
   );
 }
 
-function How() {
+/** Animated architecture: the six steps light up in turn while the slide is on screen. */
+function Architecture() {
   const { t } = useI18n();
-  const { story } = useStory();
-  const steps = [
-    { title: t('how.s1t'), d: t('how.s1d'), items: [story.chat[0]] },
-    { title: t('how.s2t'), d: t('how.s2d'), items: [story.chat[1], story.chat[2]] },
-    { title: t('how.s3t'), d: t('how.s3d'), items: [story.chat[3], story.chat[4]] },
-    { title: t('how.s4t'), d: t('how.s4d'), items: [story.chat[10], story.chat[11]] },
+  const { active } = useDeck();
+  const on = active('architecture');
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (!on) { setStep(0); return; }
+    const id = setInterval(() => setStep((s) => (s + 1) % 6), 2400);
+    return () => clearInterval(id);
+  }, [on]);
+  const top = [
+    { icon: Smartphone, t: t('arch.n1t'), d: t('arch.n1d'), steps: [0] },
+    { icon: Workflow, t: t('arch.n2t'), d: t('arch.n2d'), steps: [0] },
+    { icon: Server, t: t('arch.n3t'), d: t('arch.n3d'), steps: [0, 1, 2, 3] },
+    { icon: MonitorSmartphone, t: t('arch.n4t'), d: t('arch.n4d'), steps: [5] },
   ];
-  return (
-    <Section id="how" title={t('how.title')} lead={t('how.lead')} muted>
-      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.6fr]">
-        <div>
-          <h3 className="mb-5 font-display text-xl font-semibold">{t('how.todayTitle')}</h3>
-          <ul className="space-y-5 border-l-2 border-danger/40 pl-5 text-[15px] leading-relaxed text-muted-foreground">
-            {[t('how.today1'), t('how.today2'), t('how.today3')].map((p) => <li key={p}>{p}</li>)}
-          </ul>
-        </div>
-        <div>
-          <h3 className="mb-5 font-display text-xl font-semibold">{t('how.withTitle')}</h3>
-          <ol className="space-y-4">
-            {steps.map((s, i) => (
-              <li key={s.title} className="grid items-center gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-[1fr_1.05fr]">
-                <div className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-semibold text-white">{i + 1}</span>
-                  <div>
-                    <h4 className="font-semibold leading-snug">{s.title}</h4>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.d}</p>
-                  </div>
-                </div>
-                <div className={`paper space-y-1.5 rounded-xl p-3 ${MSG.wall}`} aria-hidden="true">
-                  {s.items.map((it, k) => <Bubble key={k} item={it} small />)}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+  const below = [
+    { icon: Bot, t: t('arch.m1t'), d: t('arch.m1d'), steps: [2] },
+    { icon: Database, t: t('arch.m2t'), d: t('arch.m2d'), steps: [1, 2] },
+    { icon: Database, t: t('arch.m3t'), d: t('arch.m3d'), steps: [2, 3] },
+    { icon: Workflow, t: t('arch.m4t'), d: t('arch.m4d'), steps: [4] },
+  ];
+  const Node = ({ n, small = false }: { n: (typeof top)[number]; small?: boolean }) => {
+    const hot = on && n.steps.includes(step);
+    return (
+      <div className={`flex items-center gap-3 rounded-2xl border-2 bg-card p-3 transition-all duration-500 sm:p-4 ${hot ? 'border-primary shadow-lg shadow-primary/20' : 'border-border'}`}>
+        <span className={`flex shrink-0 items-center justify-center rounded-xl transition-colors duration-500 ${small ? 'h-10 w-10' : 'h-12 w-12'} ${hot ? 'bg-primary text-white' : 'bg-muted text-slate-600'}`}><n.icon className={small ? 'h-5 w-5' : 'h-6 w-6'} /></span>
+        <span className="min-w-0 leading-tight"><span className="block font-semibold">{n.t}</span><span className="text-[13px] text-muted-foreground">{n.d}</span></span>
       </div>
-    </Section>
+    );
+  };
+  return (
+    <Body>
+      <Title title={t('arch.title')} lead={t('arch.lead')} />
+      <div className="grid gap-5">
+        <div>
+          <div className="grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
+            {top.map((n, i) => (
+              <div key={n.t} className="contents">
+                {i > 0 && <ArrowRight className="mx-auto hidden h-5 w-5 text-muted-foreground sm:block" />}
+                <Node n={n} />
+              </div>
+            ))}
+          </div>
+          <div className="mx-auto my-2 h-6 w-px bg-border" />
+          <div className="rounded-3xl border border-dashed border-slate-300 bg-muted/60 p-3 sm:p-4">
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{below.map((n) => <Node key={n.t} n={n} small />)}</div>
+            <p className="mt-3 flex items-center gap-2 text-[13px] text-muted-foreground"><Server className="h-4 w-4 shrink-0" />{t('arch.vps')}</p>
+          </div>
+          <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{t('arch.wa')}</p>
+        </div>
+        <ol className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3, 4, 5, 6].map((n) => {
+            const hot = on && step === n - 1;
+            return (
+              <li key={n} className={`flex items-start gap-3 rounded-xl px-3 py-2 transition-colors duration-500 ${hot ? 'bg-primary/10' : ''}`}>
+                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold transition-colors duration-500 ${hot ? 'bg-primary text-white' : 'bg-muted text-slate-600'}`}>{n}</span>
+                <span className={`text-[14px] leading-snug ${hot ? 'font-medium' : 'text-muted-foreground'}`}>{t(`arch.s${n}`)}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </Body>
+  );
+}
+
+function Rag({ report }: { report: EvalReport | null }) {
+  const { t } = useI18n();
+  const iso = report?.summary?.isolation;
+  const clients = ['Ana', 'Bruno', 'Clara', 'David', 'Emma'];
+  return (
+    <Body>
+      <Title title={t('rag.title')} lead={t('rag.lead')} />
+      <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr]">
+        <div>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {clients.map((c, i) => (
+              <div key={c} className="flex flex-col items-center gap-1.5 rounded-2xl border bg-card p-3 text-center">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full font-display text-sm font-semibold text-white" style={{ background: ['#e0457b', '#f5a524', '#6d4fc4', '#2f855a', '#0a6cff'][i] }}>{c[0]}</span>
+                <span className="text-sm font-semibold">{c}</span>
+                <Database className="h-7 w-7 text-primary" />
+                <span className="font-mono text-[11px] text-muted-foreground">fh-client-{i + 1}</span>
+                <Lock className="h-3.5 w-3.5 text-slate-500" />
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-dashed bg-card/70 p-3 text-sm text-muted-foreground">
+            <Database className="h-6 w-6 shrink-0 text-emerald-600" /><span><strong className="text-foreground">{t('rag.caseRag')}</strong> · <span className="font-mono">fh-case-…</span></span>
+          </div>
+          {iso && (
+            <div className="mt-4 rounded-2xl border-l-4 border-emerald-600 bg-card p-4">
+              <p className="text-sm font-semibold text-muted-foreground">{t('rag.test')}</p>
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-6 gap-y-1">
+                <span><span className="font-display text-4xl font-semibold">{iso.cross_queries}</span> <span className="text-muted-foreground">{t('rag.cross')}</span></span>
+                <span><span className="font-display text-4xl font-semibold text-emerald-600">{iso.leaks}</span> <span className="text-muted-foreground">{t('rag.leaks')}</span></span>
+              </p>
+            </div>
+          )}
+        </div>
+        <dl className="space-y-5">
+          {[1, 2, 3].map((n) => (
+            <div key={n}>
+              <dt className="font-semibold">{t(`rag.p${n}t`)}</dt>
+              <dd className="mt-1 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground">{t(`rag.p${n}d`)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Body>
   );
 }
 
 function PanelShow() {
   const { t } = useI18n();
   const { story, sheetLabels } = useStory();
-  const notes = [
-    { icon: LayoutDashboard, title: t('advisor.f1t'), d: t('advisor.f1d') },
-    { icon: FileText, title: t('advisor.f2t'), d: t('advisor.f2d') },
-    { icon: FileSearch, title: t('advisor.f3t'), d: t('advisor.f3d') },
-    { icon: Users, title: t('advisor.f4t'), d: t('advisor.f4d') },
-  ];
   return (
-    <Section id="panel-show" title={t('panelShow.title')} lead={t('panelShow.lead')}>
-      <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
-        <div className="rounded-3xl bg-muted p-4 sm:p-6" aria-hidden="true">
-          <CaseSheet story={story} labels={sheetLabels} />
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+    <Body>
+      <Title title={t('panelShow.title')} lead={t('panelShow.lead')} />
+      <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="rounded-3xl bg-muted p-3 sm:p-5" aria-hidden="true">
+          <CaseSheet story={story} labels={sheetLabels} footer={false} />
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <AskMock title={t('panelShow.askCase')} q={story.caseQ.q} a={story.caseQ.a} />
             <AskMock title={t('panelShow.askClient')} q={story.excess.q} a={story.excess.a} source={story.excess.ref} />
           </div>
         </div>
         <div>
-          <dl className="space-y-6">
-            {notes.map((n) => (
-              <div key={n.title} className="flex gap-4">
-                <n.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <div>
-                  <dt className="font-semibold">{n.title}</dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{n.d}</dd>
-                </div>
+          <dl className="space-y-4">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n}>
+                <dt className="font-semibold">{t(`advisor.f${n}t`)}</dt>
+                <dd className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{t(`advisor.f${n}d`)}</dd>
               </div>
             ))}
           </dl>
-          <Link to="/panel" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-3 text-sm font-semibold text-background hover:opacity-90">
+          <Link to="/panel" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-3 text-sm font-semibold text-background hover:opacity-90">
             <LayoutDashboard className="h-4 w-4" /> {t('panelShow.open')}
           </Link>
           <p className="mt-2 font-mono text-xs text-muted-foreground">{t('panel.demoCreds')}</p>
         </div>
       </div>
-    </Section>
+    </Body>
   );
 }
 
-function SectionTitle({ title, lead, dark = false }: { title: string; lead?: string; dark?: boolean }) {
-  return (
-    <div className="mb-12 max-w-3xl">
-      <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-tight sm:text-[2.75rem]">{title}</h2>
-      {lead && <p className={`mt-4 max-w-2xl text-lg leading-relaxed ${dark ? 'text-ink-mute' : 'text-muted-foreground'}`}>{lead}</p>}
-    </div>
-  );
-}
-
-function Section({ id, title, lead, muted = false, children }: { id: string; title: string; lead?: string; muted?: boolean; children: ReactNode }) {
-  return (
-    <section id={id} className={`scroll-mt-16 py-20 sm:py-28 ${muted ? 'bg-muted/60' : ''}`}>
-      <div className="container">
-        <SectionTitle title={title} lead={lead} />
-        {children}
-      </div>
-    </section>
-  );
-}
-
-function IsolationDiagram() {
+function Results({ report }: { report: EvalReport | null }) {
   const { t } = useI18n();
-  const Box = ({ children, accent = false }: { children: ReactNode; accent?: boolean }) => (
-    <div className={`rounded-lg border px-3 py-2 text-center text-sm font-medium ${accent ? 'border-primary bg-primary/10' : 'bg-card'}`}>{children}</div>
-  );
+  const s = report?.summary;
+  if (!report?.available || !s || !report.results) return <Body><Title title={t('results.title')} lead={t('evals.none')} /></Body>;
+  const times = Object.values(s.intake_times_s).filter((v): v is number => v != null);
+  const failed = report.results.filter((r) => !r.passed);
   return (
-    <figure className="rounded-xl border bg-card p-6" aria-label={t('isolation.title')}>
-      <div className="grid gap-3">
-        <div className="grid grid-cols-2 gap-3">
-          <Box>{t('isolation.session')} · Ana</Box>
-          <Box>{t('isolation.session')} · Bruno</Box>
+    <Body>
+      <Title title={t('results.title')} lead={t('results.lead')} />
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="rounded-3xl border bg-card p-6">
+          <p className="font-display text-[clamp(2.6rem,6vh,4.2rem)] font-semibold leading-none">{s.passed}<span className="text-muted-foreground">/{s.cases}</span></p>
+          <p className="mt-2 text-muted-foreground">{t('results.passed')}</p>
         </div>
-        <div className="text-center text-muted-foreground">↓</div>
-        <Box accent><Lock className="mr-1 inline h-4 w-4" />{t('isolation.server')}</Box>
-        <div className="text-center text-muted-foreground">↓</div>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-2">
-            <Box><Database className="mr-1 inline h-4 w-4" />{t('isolation.clientRag')} fh-client-1</Box>
-            <Box><Database className="mr-1 inline h-4 w-4" />{t('isolation.caseRag')} fh-case-…</Box>
-          </div>
-          <div className="space-y-2">
-            <Box><Database className="mr-1 inline h-4 w-4" />{t('isolation.clientRag')} fh-client-2</Box>
-            <Box><Database className="mr-1 inline h-4 w-4" />{t('isolation.caseRag')} fh-case-…</Box>
-          </div>
+        <div className="rounded-3xl border bg-card p-6">
+          <p className="font-display text-[clamp(2.6rem,6vh,4.2rem)] font-semibold leading-none text-emerald-600">{s.isolation.leaks}</p>
+          <p className="mt-2 text-muted-foreground">{t('results.isolation', { n: s.isolation.cross_queries })}</p>
         </div>
-        <div className="text-center text-muted-foreground">↓</div>
-        <Box><Bot className="mr-1 inline h-4 w-4" />{t('isolation.model')}</Box>
-      </div>
-    </figure>
-  );
-}
-
-function BeforeAfter({ times }: { times?: Record<string, number | null> }) {
-  const { t } = useI18n();
-  const measured = times ? Object.entries(times).filter(([, v]) => v != null) : [];
-  return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-      <div className="rounded-xl border bg-card p-6">
-        <p className="mb-2 text-sm font-semibold text-muted-foreground">{t('beforeAfter.before')}</p>
-        <p className="text-[15px] leading-relaxed text-muted-foreground">{t('beforeAfter.beforeText')}</p>
-      </div>
-      <div className="rounded-xl border border-primary/40 bg-card p-6">
-        <p className="mb-2 text-sm font-semibold text-primary">{t('beforeAfter.after')}</p>
-        {measured.length ? (
-          <ul className="mb-3 space-y-1 font-mono text-sm">
-            {measured.map(([id, s]) => (
-              <li key={id}>{id}: <strong>{s} {t('beforeAfter.seconds')}</strong></li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mb-3 text-sm font-medium">{t('beforeAfter.pending')}</p>
+        {times.length > 0 && (
+          <div className="rounded-3xl border bg-card p-6">
+            <p className="font-display text-[clamp(2.6rem,6vh,4.2rem)] font-semibold leading-none">{Math.min(...times)}–{Math.max(...times)}<span className="text-2xl text-muted-foreground"> s</span></p>
+            <p className="mt-2 text-muted-foreground">{t('results.time')}</p>
+          </div>
         )}
-        <p className="text-sm leading-relaxed text-muted-foreground">{t('beforeAfter.afterText')}</p>
       </div>
-    </div>
-  );
-}
-
-function Engineering() {
-  const { t } = useI18n();
-  const tools = [
-    ['consultar_poliza(pregunta)', 'RAG'],
-    ['guardar_dato_caso(campo, valor)', 'schema'],
-    ['pedir_documento(tipo, motivo)', 'UI'],
-    ['crear_caso(resumen, urgencia, confirmado)', 'n8n'],
-    ['escalar_a_asesor(motivo, urgencia)', 'n8n'],
-  ];
-  const cards = [
-    { icon: ScrollText, title: t('engineering.memoryTitle'), d: t('engineering.memory') },
-    { icon: RefreshCw, title: t('engineering.retryTitle'), d: t('engineering.retry') },
-    { icon: Siren, title: t('engineering.guardTitle'), d: t('engineering.guard') },
-    { icon: Workflow, title: t('engineering.traceTitle'), d: t('engineering.trace') },
-  ];
-  return (
-    <div className="space-y-10">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-ink-line bg-ink-soft p-6">
-          <h3 className="mb-4 font-display text-lg font-semibold">{t('engineering.loopTitle')}</h3>
-          <ol className="space-y-3">
-            {[t('engineering.loop1'), t('engineering.loop2'), t('engineering.loop3'), t('engineering.loop4')].map((s, i) => (
-              <li key={i} className="flex items-start gap-3 text-sm text-ink-mute">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 font-mono text-xs text-ink-text">{i + 1}</span>
-                {s}
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="rounded-xl border border-ink-line bg-ink-soft p-6">
-          <h3 className="mb-4 font-display text-lg font-semibold">{t('engineering.toolsTitle')}</h3>
-          <ul className="space-y-2 font-mono text-[13px]">
-            {tools.map(([sig, tag]) => (
-              <li key={sig} className="flex items-center justify-between gap-3 rounded-md bg-ink px-3 py-2">
-                <span className="min-w-0 truncate text-ink-text">{sig}</span>
-                <span className="shrink-0 rounded bg-ink-line px-1.5 py-0.5 text-[10px] uppercase text-ink-mute">{tag}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => (
-          <div key={c.title} className="rounded-xl border border-ink-line bg-ink-soft p-5">
-            <c.icon className="mb-3 h-5 w-5 text-logo-sky" />
-            <h4 className="mb-2 font-semibold">{c.title}</h4>
-            <p className="text-sm leading-relaxed text-ink-mute">{c.d}</p>
+      <div className="mt-5 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        {failed.length > 0 && (
+          <div>
+            <p className="mb-2 text-sm font-semibold text-muted-foreground">{t('results.failed')}</p>
+            <ul className="space-y-1.5">
+              {failed.map((r) => (
+                <li key={r.id} className="flex items-start gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
+                  <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" /><span className="min-w-0">{r.title} <span className="font-mono text-xs text-muted-foreground">{r.failed_checks.join(', ')}</span></span>
+                </li>
+              ))}
+            </ul>
           </div>
-        ))}
+        )}
+        <div className="text-sm leading-relaxed text-muted-foreground">
+          <p>{t('results.timeNote')}</p>
+          <p className="mt-3 text-xs">{t('evals.meta', { model: s.model, prompt: s.prompt_version, git: s.git, date: s.date })}</p>
+          <a href="https://github.com/FranDorrego/frank-hackathon-back/tree/main/evals/reports" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 font-medium text-primary hover:underline">{t('results.report')} <ExternalLink className="h-3.5 w-3.5" /></a>
+        </div>
       </div>
-      <div className="rounded-xl border border-ink-line bg-ink-soft p-6">
-        <h3 className="mb-4 font-display text-lg font-semibold">{t('engineering.archTitle')}</h3>
-        <pre className="overflow-x-auto font-mono text-[12px] leading-relaxed text-ink-mute">{`Browser ──HTTPS──▶ nginx (frank.arducloud.com)
-                    ├── /        → React SPA (Vite build)
-                    └── /api     → Django + DRF (gunicorn)
-                                   ├── agent loop ──▶ Anthropic Messages API (tools, streaming)
-                                   ├── RAG client ──▶ ArduMaker RAG API (fh-client-{id}, fh-case-{id})
-                                   ├── PostgreSQL (cases, messages, AgentRun trace)
-                                   └── case.created ──▶ n8n ──▶ build case RAG · notify advisor`}</pre>
-        <p className="mt-4 text-sm text-ink-mute">{t('engineering.n8n')}</p>
-        <p className="mt-1 text-sm text-ink-mute">{t('engineering.stack')}</p>
-      </div>
-    </div>
+    </Body>
   );
 }
 
-function Footer() {
+function Credits() {
   const { t } = useI18n();
+  const Card = ({ href, title, sub, icon: Icon }: { href: string; title: string; sub: string; icon: typeof Github }) => (
+    <a href={href} target="_blank" rel="noreferrer" className="flex items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-primary">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted"><Icon className="h-5 w-5" /></span>
+      <span className="min-w-0 leading-tight"><span className="block font-semibold">{title}</span><span className="text-sm text-muted-foreground">{sub}</span></span>
+      <ExternalLink className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
+    </a>
+  );
   return (
-    <footer className="bg-ink py-14 text-ink-mute">
-      <div className="container grid gap-8 md:grid-cols-[2fr_1fr]">
-        <div className="space-y-3 text-sm leading-relaxed">
-          <p className="font-semibold text-ink-text">{t('footer.author')}</p>
-          <p className="rounded-lg border border-ink-line bg-ink-soft p-4 text-ink-text">{t('footer.disclaimer')}</p>
-          <p>{t('footer.privacy')}</p>
+    <Body>
+      <Title title={t('credits.title')} lead={t('credits.lead')} />
+      <div className="grid gap-8 lg:grid-cols-2">
+        <div className="space-y-3">
+          <Card href="https://francodorrego.com" title="francodorrego.com" sub={t('credits.portfolio')} icon={ExternalLink} />
+          <Card href="https://ardumaker.com" title="ardumaker.com" sub={t('credits.company')} icon={Server} />
+          <p className="flex items-center gap-2 pt-2 text-[15px]"><Bot className="h-5 w-5 text-primary" />{t('credits.claude')}</p>
         </div>
         <div>
-          <p className="mb-3 text-sm font-semibold text-ink-text">{t('footer.repos')}</p>
-          <ul className="space-y-2 text-sm">
-            {REPOS.map((r) => (
-              <li key={r.name}>
-                <a href={r.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-ink-text"><Github className="h-4 w-4" />{r.name}</a>
-              </li>
-            ))}
-          </ul>
+          <p className="mb-3 text-sm font-semibold text-muted-foreground">{t('credits.repos')}</p>
+          <div className="space-y-3">{REPOS.map((r) => <Card key={r.name} href={r.url} title={r.name} sub="github.com/FranDorrego" icon={Github} />)}</div>
         </div>
       </div>
-    </footer>
+      <p className="mt-8 max-w-3xl rounded-xl border bg-muted/60 p-4 text-sm leading-relaxed text-muted-foreground">{t('footer.disclaimer')} {t('footer.privacy')}</p>
+    </Body>
   );
 }
