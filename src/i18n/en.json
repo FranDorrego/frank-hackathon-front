@@ -220,7 +220,7 @@
     "loading": "Loading…",
     "error": "Error",
     "statuses": {
-      "intake": "In conversation",
+      "intake": "Not finished",
       "ready_for_advisor": "Ready",
       "in_progress": "In progress",
       "closed": "Closed",
