@@ -325,16 +325,44 @@ function PanelShow() {
   );
 }
 
+interface LiveEvals { running: boolean; total?: number; done?: number; passed?: number; current?: { id: string; title: string } | null }
+
+/** Progress of a test run in flight, polled while the slide is on screen. */
+function useLiveEvals(on: boolean) {
+  const [live, setLive] = useState<LiveEvals>({ running: false });
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    const load = () => fetch('/api/evals/live').then((x) => (x.ok ? x.json() : { running: false })).then((d) => { if (alive) setLive(d); }).catch(() => undefined);
+    load();
+    const id = setInterval(load, 3000);
+    return () => { alive = false; clearInterval(id); };
+  }, [on]);
+  return live;
+}
+
 function Results({ report }: { report: EvalReport | null }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const { active } = useDeck();
   const s = report?.summary;
   if (!report?.available || !s || !report.results) return <Body><Title title={t('results.title')} lead={t('evals.none')} /></Body>;
   const times = Object.values(s.intake_times_s).filter((v): v is number => v != null);
   const failed = report.results.filter((x) => !x.passed);
   const { r, hot, delay } = useSteps('results');
+  const live = useLiveEvals(active('results'));
   return (
     <Body>
       <Title title={t('results.title')} lead={t('results.lead')} />
+      {live.running && (live.total ?? 0) > 0 && (
+        <div className="mb-4 rounded-2xl border-2 border-emerald-500/50 bg-card p-4">
+          <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+            <span className="flex items-center gap-2 font-semibold"><span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>{lang === 'pt' ? 'Testes a correr agora mesmo' : 'Tests running right now'}</span>
+            <span className="font-display text-xl font-semibold">{live.done}/{live.total} <span className="text-sm font-normal text-emerald-600">{live.passed} {lang === 'pt' ? 'aprovados' : 'passed'}</span></span>
+          </p>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500 transition-[width] duration-700" style={{ width: `${Math.round(((live.done ?? 0) / (live.total ?? 1)) * 100)}%` }} /></div>
+          {live.current && <p className="mt-2 truncate text-sm text-muted-foreground">{live.current.id} · {live.current.title}</p>}
+        </div>
+      )}
       <div className="grid gap-4 md:grid-cols-3">
         <div style={delay(0)} className={`rounded-3xl border bg-card p-6 ${r(0)}`}>
           <p className="font-display text-[clamp(2.6rem,6vh,4.2rem)] font-semibold leading-none">{s.passed}<span className="text-muted-foreground">/{s.cases}</span></p>
@@ -356,11 +384,12 @@ function Results({ report }: { report: EvalReport | null }) {
           <div>
             <p className="mb-2 text-sm font-semibold text-muted-foreground">{t('results.failed')}</p>
             <ul className="space-y-1.5">
-              {failed.map((r) => (
+              {failed.slice(0, 5).map((r) => (
                 <li key={r.id} className="flex items-start gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
                   <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" /><span className="min-w-0">{r.title} <span className="font-mono text-xs text-muted-foreground">{r.failed_checks.join(', ')}</span></span>
                 </li>
               ))}
+              {failed.length > 5 && <li className="px-3 text-sm text-muted-foreground">+{failed.length - 5}</li>}
             </ul>
           </div>
         )}
