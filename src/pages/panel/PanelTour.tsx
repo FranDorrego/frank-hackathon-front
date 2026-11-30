@@ -4,6 +4,7 @@ import { QrBadge } from '../../components/LiveQr';
 import script from '../../data/tour.json';
 import { api, type CaseListItem } from '../../lib/api';
 import { useI18n, type Lang } from '../../i18n';
+import { isOpen } from './Cases';
 
 /**
  * The panel presenting itself: everything else leaves the screen and four short steps explain,
@@ -238,15 +239,15 @@ function StepLive({ seg }: { seg: number }) {
     const id = setInterval(load, 2500);
     return () => { alive = false; clearInterval(id); };
   }, []);
-  const open = rows.filter((c) => c.status === 'intake').slice(0, 2);
+  const open = rows.filter(isOpen).slice(0, 2);
   const handed = rows.filter((c) => c.status !== 'intake').slice(0, open.length ? 1 : 2);
   const list = [...open, ...handed];
   return (
     <div className="space-y-3">
       {list.length === 0 && <p className="rounded-3xl border border-dashed bg-card p-8 text-center text-muted-foreground">{t('ptour.noLive')}</p>}
       {list.map((c) => (
-        <div key={c.id} className={`tour-caption rounded-2xl border-2 bg-card p-4 shadow-md ${c.status === 'intake' ? 'border-emerald-500/50' : 'border-border'}`}>
-          <p className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${c.status === 'intake' ? 'animate-pulse bg-emerald-500' : 'bg-sky-500'}`} /><strong>{c.client_name}</strong><span className="font-mono text-xs text-muted-foreground">{c.reference}</span><span className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground"><MessageCircle className="h-3.5 w-3.5" />{c.message_count ?? 0}</span></p>
+        <div key={c.id} className={`tour-caption rounded-2xl border-2 bg-card p-4 shadow-md ${isOpen(c) ? 'border-emerald-500/50' : 'border-border'}`}>
+          <p className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${isOpen(c) ? 'animate-pulse bg-emerald-500' : 'bg-sky-500'}`} /><strong>{c.client_name}</strong><span className="font-mono text-xs text-muted-foreground">{c.reference}</span><span className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground"><MessageCircle className="h-3.5 w-3.5" />{c.message_count ?? 0}</span></p>
           <p className="mt-2 line-clamp-2 text-[15px] leading-snug text-muted-foreground">{c.status === 'intake' ? c.last_message?.content : c.summary || c.last_message?.content}</p>
         </div>
       ))}

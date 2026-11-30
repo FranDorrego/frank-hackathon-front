@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, FlaskConical, Image as ImageIcon, Inbox, MessageCircle, Radio, XCircle } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, type CaseListItem } from '../../lib/api';
 import { QRCodeSVG } from 'qrcode.react';
@@ -22,8 +22,11 @@ interface LiveEval {
   results?: { id: string; title: string; passed: boolean; failed_checks: string[]; case_id: number }[];
 }
 
-const FILTERS = ['', 'ready_for_advisor', 'escalated', 'in_progress', 'closed'];
+const FILTERS = ['', 'ready_for_advisor', 'escalated', 'in_progress', 'closed', 'intake'];
 const POLL_MS = 2500;
+/** a conversation counts as open while the client wrote or was answered in the last 5 minutes */
+export const OPEN_MS = 5 * 60 * 1000;
+export const isOpen = (c: { status: string; updated_at: string }) => c.status === 'intake' && Date.now() - new Date(c.updated_at).getTime() < OPEN_MS;
 
 function ago(iso: string, lang: string) {
   const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
@@ -76,8 +79,9 @@ export function Cases() {
   }, []);
 
   const all = rows ?? [];
-  const live = useMemo(() => all.filter((c) => c.status === 'intake'), [all]);
-  const handed = useMemo(() => all.filter((c) => c.status !== 'intake' && (!filter || c.status === filter)), [all, filter]);
+  // no useMemo: what is open depends on the clock, and the list is re-read every poll
+  const live = all.filter(isOpen);
+  const handed = all.filter((c) => !isOpen(c) && (!filter || c.status === filter));
   const today = new Date().toDateString();
   const kpis = [
     { icon: Radio, label: L('Conversas em direto', 'Live conversations'), value: live.length, tone: 'text-emerald-600', pulse: live.length > 0 },
@@ -128,7 +132,7 @@ export function Cases() {
             <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Radio className="h-4 w-4 text-emerald-600" />{L('A acontecer agora', 'Happening now')}</h2>
             {live.length === 0 ? (
               <p className="rounded-2xl border border-dashed bg-card/60 p-5 text-sm text-muted-foreground">
-                {L('Nenhuma conversa aberta neste momento. Assim que um cliente escrever, aparece aqui, mensagem a mensagem.', 'No open conversation right now. As soon as a client writes, it shows up here, message by message.')}{' '}
+                {L('Nenhuma conversa aberta neste momento. Assim que um cliente escrever, aparece aqui, mensagem a mensagem. Passados 5 minutos sem atividade, a conversa passa para o histórico.', 'No open conversation right now. As soon as a client writes, it shows up here, message by message. After 5 minutes without activity, a conversation moves to the history.')}{' '}
                 <Link to="/m" target="_blank" className="font-medium text-primary underline">{L('Abrir o teste no telemóvel', 'Open the phone test')}</Link>
               </p>
             ) : (
@@ -140,7 +144,7 @@ export function Cases() {
 
           <section>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-semibold"><Inbox className="h-4 w-4 text-primary" />{L('Entregues ao mediador', 'Handed to the advisor')}</h2>
+              <h2 className="flex items-center gap-2 text-sm font-semibold"><Inbox className="h-4 w-4 text-primary" />{L('Histórico', 'History')}</h2>
               <div className="flex flex-wrap gap-1">
                 {FILTERS.map((f) => (
                   <button key={f || 'all'} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f}
@@ -220,7 +224,7 @@ function Tests({ tests, live, lang, L }: { tests: Row[]; live: LiveEval; lang: s
   const { t } = useI18n();
   const done = live.done ?? 0;
   const total = live.total ?? 0;
-  const running = tests.filter((c) => c.status === 'intake').slice(0, 3);
+  const running = tests.filter(isOpen).slice(0, 3);
   const verdict = new Map((live.results ?? []).map((r) => [r.case_id, r]));
   return (
     <div className="space-y-5">
