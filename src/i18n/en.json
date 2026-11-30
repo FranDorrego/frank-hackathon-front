@@ -368,7 +368,8 @@
     "start": "Start",
     "stop": "Stop",
     "pause": "Pause",
-    "resume": "Resume"
+    "resume": "Resume",
+    "speed": "Speed"
   },
   "qr": {
     "label": "Try it on your phone",

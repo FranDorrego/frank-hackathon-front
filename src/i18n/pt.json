@@ -368,7 +368,8 @@
     "start": "Começar",
     "stop": "Parar",
     "pause": "Pausa",
-    "resume": "Continuar"
+    "resume": "Continuar",
+    "speed": "Velocidade"
   },
   "qr": {
     "label": "Experimente no telemóvel",

@@ -10,7 +10,7 @@ import { useI18n } from '../i18n';
 /** The film plays slightly faster than it was rendered, to keep the story moving. */
 const FILM_RATE = 1.15;
 
-export function FilmSlide({ active, tour = false, paused = false, onEnded }: { active: boolean; tour?: boolean; paused?: boolean; onEnded?: () => void }) {
+export function FilmSlide({ active, tour = false, paused = false, rate = 1, onEnded }: { active: boolean; tour?: boolean; paused?: boolean; rate?: number; onEnded?: () => void }) {
   const { t, lang } = useI18n();
   const [manifest, setManifest] = useState<Record<string, number | string> | null>(null);
   const [muted, setMuted] = useState(false);
@@ -31,7 +31,7 @@ export function FilmSlide({ active, tour = false, paused = false, onEnded }: { a
     if (tour) v.currentTime = 0;
     v.muted = false;
     v.volume = 1;
-    v.playbackRate = FILM_RATE;
+    v.playbackRate = FILM_RATE * (tour ? rate : 1);
     v.play().then(() => setMuted(false)).catch(() => {
       v.muted = true;
       setMuted(true);
@@ -43,11 +43,12 @@ export function FilmSlide({ active, tour = false, paused = false, onEnded }: { a
     if (!v || !active || !tour) return;
     if (paused) v.pause(); else if (v.paused && v.currentTime > 0) v.play().catch(() => undefined);
   }, [paused, active, tour]);
+  useEffect(() => { const v = ref.current; if (v && tour) v.playbackRate = FILM_RATE * rate; }, [rate, tour]);
   if (manifest && !ready) return <p className="flex h-full items-center justify-center text-muted-foreground">{t('videos.soon')}</p>;
   return (
     <div className="relative flex h-full items-center justify-center px-2 pb-3 pt-16 sm:px-6">
       {ready && (
-        <video key={key + q} ref={ref} controls playsInline preload="metadata" poster={`/videos/${key}.jpg${q}`} onEnded={onEnded} onPlay={(e) => { e.currentTarget.playbackRate = FILM_RATE; }} className="film-blend h-auto max-h-full w-full max-w-[1920px] object-contain" style={{ aspectRatio: '16 / 9' }}>
+        <video key={key + q} ref={ref} controls playsInline preload="metadata" poster={`/videos/${key}.jpg${q}`} onEnded={onEnded} onPlay={(e) => { e.currentTarget.playbackRate = FILM_RATE * (tour ? rate : 1); }} className="film-blend h-auto max-h-full w-full max-w-[1920px] object-contain" style={{ aspectRatio: '16 / 9' }}>
           <source src={`/videos/${key}.mp4${q}`} type="video/mp4" />
         </video>
       )}

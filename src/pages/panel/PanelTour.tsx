@@ -1,4 +1,4 @@
-import { CheckCircle2, Database, Download, FileText, Loader2, Maximize, MessageCircle, Pause, Play, Radio, Smartphone, Square, UserPlus, Volume2, XCircle } from 'lucide-react';
+import { CheckCircle2, Database, Download, FileText, Loader2, Maximize, MessageCircle, Pause, Play, Radio, Smartphone, UserPlus, Volume2, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { QrBadge } from '../../components/LiveQr';
 import script from '../../data/tour.json';
@@ -14,6 +14,7 @@ const LINES = script as unknown as Record<Lang, Record<string, string[]>>;
 const plain = (s: string) => s.replace(/\[[^\]]*\]\s*/g, '').trim();
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const MUSIC_VOL = 0.07;
+const SPEEDS = [1, 1.25, 1.5, 2];
 
 interface LiveEval { running: boolean; total?: number; done?: number; passed?: number; results?: { id: string; title: string; passed: boolean }[] }
 
@@ -26,6 +27,9 @@ export function PanelTour({ auto, onDone }: { auto: boolean; onDone: () => void 
   const [caption, setCaption] = useState('');
   const [paused, setPaused] = useState(false);
   const hold = useRef(false);
+  const [rate, setRate] = useState(1);
+  const speed = useRef(1);
+  const cycleRate = () => { const next = SPEEDS[(SPEEDS.indexOf(speed.current) + 1) % SPEEDS.length]; speed.current = next; setRate(next); if (audio.current) audio.current.playbackRate = next; };
   const run = useRef(0);
   const audio = useRef<HTMLAudioElement | null>(null);
   const music = useRef<HTMLAudioElement | null>(null);
@@ -42,10 +46,11 @@ export function PanelTour({ auto, onDone }: { auto: boolean; onDone: () => void 
   }, []);
 
   const speak = useCallback((id: string, i: number, text: string) => new Promise<void>((resolve) => {
-    const timed = () => setTimeout(resolve, 500 + text.length * 55);
+    const timed = () => setTimeout(resolve, (500 + text.length * 55) / speed.current);
     if (!recorded.current[lang]) { timed(); return; }
     const a = new Audio(`/voice/${lang}/${id}-${String(i).padStart(2, '0')}.mp3${recorded.current.v ? `?v=${recorded.current.v}` : ''}`);
     audio.current = a;
+    a.playbackRate = speed.current;
     a.onended = () => resolve();
     a.onerror = () => timed();
     a.play().catch(() => timed());
@@ -147,7 +152,7 @@ export function PanelTour({ auto, onDone }: { auto: boolean; onDone: () => void 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex items-end justify-center gap-3 px-4 pb-4">
         {caption && <p key={caption} className="tour-caption max-w-3xl rounded-2xl bg-slate-900/90 px-5 py-3 text-center text-[clamp(1rem,0.8vh+0.8vw,1.35rem)] font-medium leading-snug text-white shadow-xl" aria-live="polite">{caption}</p>}
         <button type="button" onClick={toggle} className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-xl">{paused ? <Play className="h-3.5 w-3.5 fill-current" /> : <Pause className="h-3.5 w-3.5 fill-current" />}{paused ? t('tour.resume') : t('tour.pause')}</button>
-        <button type="button" onClick={finish} className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-xl"><Square className="h-3.5 w-3.5 fill-current" />{t('tour.stop')}</button>
+        <button type="button" onClick={cycleRate} aria-label={t('tour.speed')} title={t('tour.speed')} className="pointer-events-auto shrink-0 rounded-full bg-white px-4 py-2.5 font-mono text-sm font-semibold tabular-nums text-slate-900 shadow-xl">{rate.toFixed(rate === 1.25 ? 2 : 1)}×</button>
       </div>
     </div>
   );

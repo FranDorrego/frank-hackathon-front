@@ -1,4 +1,4 @@
-import { Maximize, Mic, Pause, Play, Square, Volume2 } from 'lucide-react';
+import { Maximize, Mic, Pause, Play, Volume2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import script from '../data/tour.json';
@@ -18,6 +18,8 @@ interface TourCtx {
   /** the presentation is on hold: voice, music and film wait */
   paused: boolean;
   toggle: () => void;
+  /** playback speed chosen by the viewer: 1, 1.25, 1.5 or 2 */
+  rate: number;
   slide: string;
   /** index of the sentence being spoken on `id`, or Infinity when the tour is not on that slide */
   seg: (id: string) => number;
@@ -30,12 +32,13 @@ interface TourCtx {
   /** set by the deck bridge */
   bind: (go: (id: string) => void) => void;
 }
-const Ctx = createContext<TourCtx>({ running: false, paused: false, toggle: () => undefined, slide: '', outro: '', seg: () => Infinity, open: () => undefined, stop: () => undefined, filmEnded: () => undefined, bind: () => undefined });
+const Ctx = createContext<TourCtx>({ running: false, paused: false, toggle: () => undefined, rate: 1, slide: '', outro: '', seg: () => Infinity, open: () => undefined, stop: () => undefined, filmEnded: () => undefined, bind: () => undefined });
 export const useTour = () => useContext(Ctx);
 
 /** delivery directions for the recorded voice, e.g. [cheerful]: never shown, never read by the browser voice */
 const plain = (s: string) => s.replace(/\[[^\]]*\]\s*/g, '').trim();
 const MUSIC_VOL = 0.07;
+export const SPEEDS = [1, 1.25, 1.5, 2];
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -69,6 +72,13 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [caption, setCaption] = useState('');
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [rate, setRate] = useState(1);
+  const speed = useRef(1);
+  const cycleRate = useCallback(() => {
+    const next = SPEEDS[(SPEEDS.indexOf(speed.current) + 1) % SPEEDS.length];
+    speed.current = next; setRate(next);
+    if (audio.current) audio.current.playbackRate = next;
+  }, []);
   const [outro, setOutro] = useState<'' | 'big' | 'leaving'>('');
   const navigate = useNavigate();
   const hold = useRef(false);
@@ -118,12 +128,12 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   const speak = useCallback((id: string, i: number, text: string, mine: number) => new Promise<void>((resolve) => {
     const done = () => resolve();
-    const timed = () => setTimeout(done, 500 + text.length * 55);
+    const timed = () => setTimeout(done, (500 + text.length * 55) / speed.current);
     const synth = () => {
       const voice = pickVoice(lang);
       if (!voice || !window.speechSynthesis) { timed(); return; }
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = voice; u.lang = voice.lang; u.rate = 1.15; u.pitch = 1.05; u.volume = 1;
+      u.voice = voice; u.lang = voice.lang; u.rate = Math.min(1.15 * speed.current, 2); u.pitch = 1.05; u.volume = 1;
       const guard = setTimeout(done, 4000 + text.length * 110);
       u.onend = () => { clearTimeout(guard); done(); };
       u.onerror = () => { clearTimeout(guard); if (mine === run.current) timed(); else done(); };
@@ -133,6 +143,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
       const a = new Audio(`/voice/${lang}/${id}-${String(i).padStart(2, '0')}.mp3${recorded.v ? `?v=${recorded.v}` : ''}`);
       audio.current = a;
       a.volume = 1;
+      a.playbackRate = speed.current;
       a.onended = done;
       a.onerror = () => synth();
       a.play().catch(() => synth());
@@ -215,12 +226,12 @@ export function TourProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => { run.current++; silence(); }, []);
 
   const value = useMemo<TourCtx>(() => ({
-    running, paused, toggle, slide, outro,
+    running, paused, toggle, rate, slide, outro,
     seg: (id) => (running && slide === id ? seg : Infinity),
     open: () => setDialog(true), stop,
     filmEnded: () => { film.current?.(); },
     bind: (fn) => { go.current = fn; },
-  }), [running, paused, toggle, slide, outro, seg, stop]);
+  }), [running, paused, toggle, rate, slide, outro, seg, stop]);
 
   const narrator = recorded[lang] ? t('tour.voiceRecorded') : browserVoice ? t('tour.voiceBrowser') : t('tour.voiceNone');
   return (
@@ -265,7 +276,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
           <button type="button" onClick={toggle} className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-xl">
             {paused ? <Play className="h-3.5 w-3.5 fill-current" /> : <Pause className="h-3.5 w-3.5 fill-current" />}{paused ? t('tour.resume') : t('tour.pause')}
           </button>
-          <button type="button" onClick={stop} className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-xl"><Square className="h-3.5 w-3.5 fill-current" />{t('tour.stop')}</button>
+<button type="button" onClick={cycleRate} aria-label={t('tour.speed')} title={t('tour.speed')} className="pointer-events-auto shrink-0 rounded-full bg-white px-4 py-2.5 font-mono text-sm font-semibold tabular-nums text-slate-900 shadow-xl">{rate.toFixed(rate === 1.25 ? 2 : 1)}×</button>
         </div>
       )}
     </Ctx.Provider>

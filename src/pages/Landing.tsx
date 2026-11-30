@@ -153,7 +153,7 @@ function Hero() {
 function Film() {
   const { active } = useDeck();
   const tour = useTour();
-  return <div className="h-full"><FilmSlide active={active('video')} tour={tour.running} paused={tour.paused} onEnded={tour.filmEnded} /></div>;
+  return <div className="h-full"><FilmSlide active={active('video')} tour={tour.running} paused={tour.paused} rate={tour.rate} onEnded={tour.filmEnded} /></div>;
 }
 
 function Demo() {
