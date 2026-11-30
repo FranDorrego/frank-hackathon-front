@@ -86,7 +86,7 @@ export function Login() {
     try {
       const r = await api<{ access: string; refresh: string }>('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
       auth.set(r.access, r.refresh);
-      navigate(next.startsWith('/panel') ? next : '/panel/cases');
+      navigate(next.startsWith('/panel') || next === '/estadisticas' ? next : '/panel/cases');
     } catch {
       setError(t('panel.loginError'));
     }

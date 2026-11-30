@@ -221,6 +221,7 @@ function Architecture() {
             <p className="mt-3 flex items-center gap-2 text-[13px] text-muted-foreground"><Server className="h-4 w-4 shrink-0" />{t('arch.vps')}</p>
           </div>
           <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{t('arch.wa')}</p>
+          <p className="mt-3 rounded-xl border-l-4 border-primary bg-card px-4 py-2.5 text-[14px] leading-relaxed"><strong>{t('arch.byline')}</strong> {t('arch.infra')}</p>
         </div>
         <ol className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((n) => {

@@ -316,7 +316,9 @@
     "s4": "Once the summary is confirmed, it creates the case.",
     "s5": "n8n builds the case RAG and notifies the advisor.",
     "s6": "The advisor opens the case on the panel and decides.",
-    "wa": "The WhatsApp channel is implemented and switched off in the public demo: here the conversation comes in through the web, along the same path."
+    "wa": "The WhatsApp channel is implemented and switched off in the public demo: here the conversation comes in through the web, along the same path.",
+    "byline": "A project by Franco Dorrego · FRANK Hackathon, November 2026.",
+    "infra": "Servers, databases, RAG, n8n, domain, deploys and the MCP used to build and operate it all: ArduMaker infrastructure. Embeddings go through ArduMaker's AI Router; the conversation model is Claude."
   },
   "rag": {
     "title": "One RAG per client, 100% isolation",

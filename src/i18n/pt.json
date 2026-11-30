@@ -316,7 +316,9 @@
     "s4": "Com o resumo confirmado, cria o caso.",
     "s5": "O n8n monta o RAG do caso e avisa o mediador.",
     "s6": "O mediador abre o caso no painel e decide.",
-    "wa": "O canal WhatsApp está implementado e desligado na demo pública: aqui a conversa entra pela web, pelo mesmo caminho."
+    "wa": "O canal WhatsApp está implementado e desligado na demo pública: aqui a conversa entra pela web, pelo mesmo caminho.",
+    "byline": "Projeto de Franco Dorrego · FRANK Hackathon, novembro de 2026.",
+    "infra": "Servidores, bases de dados, RAG, n8n, domínio, deploy e o MCP com que tudo foi montado e é operado: infraestrutura da ArduMaker. Os embeddings passam pelo Router IA da ArduMaker; o modelo de conversa é o Claude."
   },
   "rag": {
     "title": "Um RAG por cliente, isolamento a 100%",

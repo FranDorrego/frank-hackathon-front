@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, ChevronsUp } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 /**
@@ -119,7 +119,11 @@ export function Deck({ slides, header, onUserNav }: { slides: Slide[]; header?: 
         <div className="pointer-events-none absolute bottom-4 right-4 z-30 flex items-center gap-1.5">
           <span className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium tabular-nums text-slate-600 shadow-sm">{index + 1} / {count}</span>
           <button type="button" aria-label="Previous slide" onClick={() => step(-1)} disabled={index === 0} className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-slate-700 shadow-sm disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button>
-          <button type="button" aria-label="Next slide" onClick={() => step(1)} disabled={index === count - 1} className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-sm disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button>
+          {index === count - 1 && count > 1 ? (
+            <button type="button" aria-label="Back to the first slide" onClick={() => go(0)} className="pointer-events-auto flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-white shadow-sm"><ChevronsUp className="h-4 w-4" />{document.documentElement.lang === 'en' ? 'Back to top' : 'Voltar ao início'}</button>
+          ) : (
+  <button type="button" aria-label="Next slide" onClick={() => step(1)} disabled={index === count - 1} className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-sm disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button>
+          )}
         </div>
       </div>
     </Ctx.Provider>
