@@ -76,12 +76,19 @@
     ]
   },
   "voices": {
-    "film": "TX3LPaxmHKxFdv7VOQHJ",
-    "tour": "cgSgspJ2msm6clMCkdW9"
+    "film": {
+      "pt": "TX3LPaxmHKxFdv7VOQHJ",
+      "en": "TX3LPaxmHKxFdv7VOQHJ"
+    },
+    "tour": {
+      "pt": "cgSgspJ2msm6clMCkdW9",
+      "en": "cgSgspJ2msm6clMCkdW9"
+    }
   },
-  "_voices": "ElevenLabs premade voices: film = Liam (young man, energetic), tour = Jessica (young woman, expressive). speed is the ElevenLabs voice speed (0.7-1.2).",
+  "_voices": "ElevenLabs voice ids per use and language. The accent comes from the voice: for European Portuguese put a voice recorded by a speaker from Portugal under pt. Current ids are premade English voices (film = Liam, tour = Jessica). speed is the ElevenLabs voice speed (0.7-1.2); tour_first is for the opening slide.",
   "speed": {
     "film": 1.05,
-    "tour": 1.1
+    "tour": 1.2,
+    "tour_first": 1.1
   }
 }

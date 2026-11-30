@@ -61,8 +61,13 @@ def tts(key: str, voice: str, model: str, text: str, lang: str, out: str, speed:
         r = requests.post(url, headers=headers, json=body, timeout=180)
     auth_fail(r)
     r.raise_for_status()
-    with open(out, "wb") as f:
+    raw = out + ".raw.mp3"
+    with open(raw, "wb") as f:
         f.write(r.content)
+    # same loudness for every clip, and louder than the API default
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", "loudnorm=I=-13:TP=-1.0:LRA=9",
+                    "-ar", "44100", "-b:a", "160k", out], check=True)
+    os.remove(raw)
 
 
 def mux(name: str, voice: str, start_at: float) -> None:
@@ -110,9 +115,9 @@ def film(cfg: dict, lang: str, key: str, voice: str, audio_dir: str, mux_only: b
     has_audio = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", video],
                                     capture_output=True, text=True).stdout.strip())
     if has_audio:  # keep the sound-effects track under the voice
-        filters.append("[0:a]volume=0.55[bed]")
+        filters.append("[0:a]volume=0.32[bed]")
         labels.append("[bed]")
-    filters.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,apad[a]")
+    filters.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,volume=1.25,alimiter=limit=0.97,apad[a]")
     tmp = os.path.join(VIDEOS, f".tmp-{name}.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, *inputs, "-filter_complex", ";".join(filters),
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ac", "2",
@@ -121,7 +126,12 @@ def film(cfg: dict, lang: str, key: str, voice: str, audio_dir: str, mux_only: b
     print(f"{name}: video {vdur:.1f}s with {len(segs)} voice segments, {os.path.getsize(video) / 1e6:.2f} MB")
 
 
-def tour(lang: str, key: str, voice: str, model: str, speed: float = 1.0) -> None:
+def voice_for(cfg: dict, kind: str, lang: str, fallback: str) -> str:
+    v = cfg.get("voices", {}).get(kind)
+    return (v.get(lang) if isinstance(v, dict) else v) or fallback
+
+
+def tour(lang: str, key: str, voice: str, model: str, speeds: dict) -> None:
     """Narration of the self-presentation: one mp3 per sentence in public/voice/<lang>/<slide>-NN.mp3."""
     import hashlib
     script = json.load(open(os.path.join(HERE, "..", "src", "data", "tour.json"), encoding="utf-8"))
@@ -131,7 +141,8 @@ def tour(lang: str, key: str, voice: str, model: str, speed: float = 1.0) -> Non
     for slide, lines in script[lang].items():
         for i, text in enumerate(lines):
             mp3 = os.path.join(out, f"{slide}-{i:02d}.mp3")
-            tts(key, voice, model, text, lang, mp3, speed)
+            first = slide == script["order"][0]
+            tts(key, voice, model, text, lang, mp3, speeds.get("tour_first" if first else "tour", 1.0))
             digest.update(open(mp3, "rb").read())
     manifest = os.path.join(HERE, "..", "public", "voice", "manifest.json")
     data = json.load(open(manifest)) if os.path.exists(manifest) else {}
@@ -168,11 +179,11 @@ def main() -> None:
     for name in names:
         mux(name, os.path.join(args.audio_dir, f"{name}.mp3"), cfg.get("start_at", 0.5))
     for name in films:
-        film(cfg, name.split("-")[1], key, args.voice_id or cfg.get("voices", {}).get("film") or voice, args.audio_dir, args.mux_only)
+        film(cfg, name.split("-")[1], key, args.voice_id or voice_for(cfg, "film", name.split("-")[1], voice), args.audio_dir, args.mux_only)
     for name in tours:
         if args.mux_only:
             sys.exit("tour-* needs the API (no --mux-only)")
-        tour(name.split("-")[1], key, args.voice_id or cfg.get("voices", {}).get("tour") or voice, cfg["model_id"], cfg.get("speed", {}).get("tour", 1.0))
+        tour(name.split("-")[1], key, args.voice_id or voice_for(cfg, "tour", name.split("-")[1], voice), cfg["model_id"], cfg.get("speed", {}))
     print("Update public/videos/manifest.json if a duration changed.")
 
 

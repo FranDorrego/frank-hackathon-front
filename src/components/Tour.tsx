@@ -57,6 +57,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [slide, setSlide] = useState('');
   const [seg, setSeg] = useState(-1);
   const [caption, setCaption] = useState('');
+  const [progress, setProgress] = useState(0);
   const [full, setFull] = useState(true);
   const [recorded, setRecorded] = useState<{ v?: string } & Partial<Record<Lang, boolean>>>({});
   const [browserVoice, setBrowserVoice] = useState(false);
@@ -87,12 +88,12 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   const speak = useCallback((id: string, i: number, text: string, mine: number) => new Promise<void>((resolve) => {
     const done = () => resolve();
-    const timed = () => setTimeout(done, 900 + text.length * 68);
+    const timed = () => setTimeout(done, 500 + text.length * 55);
     const synth = () => {
       const voice = pickVoice(lang);
       if (!voice || !window.speechSynthesis) { timed(); return; }
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = voice; u.lang = voice.lang; u.rate = 1; u.pitch = 1;
+      u.voice = voice; u.lang = voice.lang; u.rate = 1.15; u.pitch = 1.05; u.volume = 1;
       const guard = setTimeout(done, 4000 + text.length * 110);
       u.onend = () => { clearTimeout(guard); done(); };
       u.onerror = () => { clearTimeout(guard); if (mine === run.current) timed(); else done(); };
@@ -101,6 +102,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     if (recorded[lang]) {
       const a = new Audio(`/voice/${lang}/${id}-${String(i).padStart(2, '0')}.mp3${recorded.v ? `?v=${recorded.v}` : ''}`);
       audio.current = a;
+      a.volume = 1;
       a.onended = done;
       a.onerror = () => synth();
       a.play().catch(() => synth());
@@ -115,14 +117,18 @@ export function TourProvider({ children }: { children: ReactNode }) {
     try { await (navigator as unknown as { wakeLock?: { request: (k: string) => Promise<unknown> } }).wakeLock?.request('screen'); } catch { /* optional */ }
     try { window.speechSynthesis?.resume(); } catch { /* ignore */ }
     setRunning(true);
+    const total = SCRIPT.order.reduce((n, id) => n + (id === 'video' ? 6 : (SCRIPT[lang][id]?.length ?? 0)), 0);
+    let told = 0;
+    setProgress(0);
     for (const id of SCRIPT.order) {
       if (mine !== run.current) return;
       setSlide(id); setSeg(-1); setCaption('');
       go.current(id);
-      await wait(950);
+      await wait(id === SCRIPT.order[0] ? 700 : 520);
       if (id === 'video') {
         await new Promise<void>((r) => { film.current = r; });
         film.current = null;
+        told += 6; setProgress(told / total);
         continue;
       }
       const lines = SCRIPT[lang][id] ?? [];
@@ -131,7 +137,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
         setSeg(i); setCaption(lines[i]);
         await speak(id, i, lines[i], mine);
         if (mine !== run.current) return;
-        await wait(320);
+        told += 1; setProgress(told / total);
+        await wait(id === SCRIPT.order[0] ? 220 : 50);
       }
     }
     if (mine !== run.current) return;
@@ -191,9 +198,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
+      {running && <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 bg-slate-900/10"><div className="h-full bg-primary transition-[width] duration-500 ease-out" style={{ width: `${Math.round(progress * 100)}%` }} /></div>}
       {running && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex items-end justify-center gap-3 px-4 pb-4">
-          {caption && <p className="max-w-3xl rounded-2xl bg-slate-900/90 px-5 py-3 text-center text-[clamp(1rem,0.8vh+0.8vw,1.35rem)] font-medium leading-snug text-white shadow-xl" aria-live="polite">{caption}</p>}
+          {caption && <p key={caption} className="tour-caption max-w-3xl rounded-2xl bg-slate-900/90 px-5 py-3 text-center text-[clamp(1rem,0.8vh+0.8vw,1.35rem)] font-medium leading-snug text-white shadow-xl" aria-live="polite">{caption}</p>}
           <button type="button" onClick={stop} className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-xl"><Square className="h-3.5 w-3.5 fill-current" />{t('tour.stop')}</button>
         </div>
       )}

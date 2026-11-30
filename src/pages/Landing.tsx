@@ -78,6 +78,17 @@ function Body({ children, className = '' }: { children: ReactNode; className?: s
   return <div className={`container flex min-h-[100svh] flex-col justify-center pb-14 pt-[4.5rem] ${className}`}>{children}</div>;
 }
 
+/** Tour choreography: `r(n)` reveals a block when sentence n starts, `hot(n)` spotlights it while n is spoken. */
+function useSteps(id: string) {
+  const tour = useTour();
+  const n = tour.seg(id);
+  const on = tour.running && Number.isFinite(n);
+  const r = (at: number) => `transition-all duration-500 ease-out ${n >= at ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-8 scale-95 opacity-0'}`;
+  const hot = (...at: number[]) => (on && at.includes(n) ? 'tour-hot' : '');
+  const delay = (i: number) => (on ? { transitionDelay: `${i * 90}ms` } : undefined);
+  return { n, on, r, hot, delay };
+}
+
 function Title({ title, lead }: { title: string; lead?: string }) {
   return (
     <div className="mb-[clamp(1rem,3.5vh,2.5rem)] max-w-3xl">
@@ -93,7 +104,7 @@ function Hero() {
   const { story, sheetLabels } = useStory();
   const tour = useTour();
   const n = tour.seg('top');
-  const show = (at: number) => `transition-all duration-700 ${n >= at ? 'opacity-100 translate-y-0' : 'pointer-events-none translate-y-4 opacity-0'}`;
+  const show = (at: number) => `transition-all duration-500 ease-out ${n >= at ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-8 scale-95 opacity-0'}`;
   const chat = story.chat.filter((c) => c.role === 'client' || c.role === 'card').slice(0, 1).concat(story.chat.filter((c) => c.role === 'agent').slice(0, 1), story.chat.filter((c) => c.role === 'card'));
   return (
     <div className="relative isolate min-h-[100svh]">
@@ -135,10 +146,11 @@ function Film() {
 
 function Demo() {
   const { t } = useI18n();
+  const { r, hot } = useSteps('demo');
   return (
     <Body>
       <Title title={t('demo.title')} lead={t('demo.channelNote')} />
-      <ChatDemo />
+      <div className={`rounded-3xl ${r(0)} ${hot(1)}`}><ChatDemo /></div>
     </Body>
   );
 }
@@ -172,7 +184,7 @@ function Architecture() {
   const Node = ({ n, small = false }: { n: (typeof top)[number]; small?: boolean }) => {
     const hot = on && n.steps.includes(step);
     return (
-      <div className={`flex items-center gap-3 rounded-2xl border-2 bg-card p-3 transition-all duration-500 sm:p-4 ${hot ? 'border-primary shadow-lg shadow-primary/20' : 'border-border'}`}>
+      <div className={`flex items-center gap-3 rounded-2xl border-2 bg-card p-3 transition-all duration-500 sm:p-4 ${hot ? 'z-10 scale-[1.06] border-primary shadow-xl shadow-primary/30' : 'border-border'}`}>
         <span className={`flex shrink-0 items-center justify-center rounded-xl transition-colors duration-500 ${small ? 'h-10 w-10' : 'h-12 w-12'} ${hot ? 'bg-primary text-white' : 'bg-muted text-slate-600'}`}><n.icon className={small ? 'h-5 w-5' : 'h-6 w-6'} /></span>
         <span className="min-w-0 leading-tight"><span className="block font-semibold">{n.t}</span><span className="text-[13px] text-muted-foreground">{n.d}</span></span>
       </div>
@@ -202,7 +214,7 @@ function Architecture() {
           {[1, 2, 3, 4, 5, 6].map((n) => {
             const hot = on && step === n - 1;
             return (
-              <li key={n} className={`flex items-start gap-3 rounded-xl px-3 py-2 transition-colors duration-500 ${hot ? 'bg-primary/10' : ''}`}>
+              <li key={n} className={`flex items-start gap-3 rounded-xl px-3 py-2 transition-all duration-300 ${hot ? 'scale-[1.04] bg-primary/10' : ''}`}>
                 <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold transition-colors duration-500 ${hot ? 'bg-primary text-white' : 'bg-muted text-slate-600'}`}>{n}</span>
                 <span className={`text-[14px] leading-snug ${hot ? 'font-medium' : 'text-muted-foreground'}`}>{t(`arch.s${n}`)}</span>
               </li>
@@ -218,6 +230,7 @@ function Rag({ report }: { report: EvalReport | null }) {
   const { t } = useI18n();
   const iso = report?.summary?.isolation;
   const clients = ['Ana', 'Bruno', 'Clara', 'David', 'Emma'];
+  const { r, hot, delay } = useSteps('rag');
   return (
     <Body>
       <Title title={t('rag.title')} lead={t('rag.lead')} />
@@ -225,7 +238,7 @@ function Rag({ report }: { report: EvalReport | null }) {
         <div>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {clients.map((c, i) => (
-              <div key={c} className="flex flex-col items-center gap-1.5 rounded-2xl border bg-card p-3 text-center">
+              <div key={c} style={delay(i)} className={`flex flex-col items-center gap-1.5 rounded-2xl border bg-card p-3 text-center ${r(0)}`}>
                 <span className="flex h-9 w-9 items-center justify-center rounded-full font-display text-sm font-semibold text-white" style={{ background: ['#e0457b', '#f5a524', '#6d4fc4', '#2f855a', '#0a6cff'][i] }}>{c[0]}</span>
                 <span className="text-sm font-semibold">{c}</span>
                 <Database className="h-7 w-7 text-primary" />
@@ -234,11 +247,11 @@ function Rag({ report }: { report: EvalReport | null }) {
               </div>
             ))}
           </div>
-          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-dashed bg-card/70 p-3 text-sm text-muted-foreground">
+          <div style={delay(5)} className={`mt-3 flex items-center gap-3 rounded-2xl border border-dashed bg-card/70 p-3 text-sm text-muted-foreground ${r(0)}`}>
             <Database className="h-6 w-6 shrink-0 text-emerald-600" /><span><strong className="text-foreground">{t('rag.caseRag')}</strong> · <span className="font-mono">fh-case-…</span></span>
           </div>
           {iso && (
-            <div className="mt-4 rounded-2xl border-l-4 border-emerald-600 bg-card p-4">
+            <div className={`mt-4 rounded-2xl border-l-4 border-emerald-600 bg-card p-4 ${r(2)} ${hot(2)}`}>
               <p className="text-sm font-semibold text-muted-foreground">{t('rag.test')}</p>
               <p className="mt-1 flex flex-wrap items-baseline gap-x-6 gap-y-1">
                 <span><span className="font-display text-4xl font-semibold">{iso.cross_queries}</span> <span className="text-muted-foreground">{t('rag.cross')}</span></span>
@@ -247,9 +260,9 @@ function Rag({ report }: { report: EvalReport | null }) {
             </div>
           )}
         </div>
-        <dl className="space-y-5">
+        <dl className={`space-y-5 rounded-2xl ${hot(1)}`}>
           {[1, 2, 3].map((n) => (
-            <div key={n}>
+            <div key={n} style={delay(n - 1)} className={r(1)}>
               <dt className="font-semibold">{t(`rag.p${n}t`)}</dt>
               <dd className="mt-1 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground">{t(`rag.p${n}d`)}</dd>
             </div>
@@ -263,13 +276,14 @@ function Rag({ report }: { report: EvalReport | null }) {
 function PanelShow() {
   const { t } = useI18n();
   const { story, sheetLabels } = useStory();
+  const { r, hot, delay } = useSteps('panel-show');
   return (
     <Body>
       <Title title={t('panelShow.title')} lead={t('panelShow.lead')} />
       <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
         <div className="rounded-3xl bg-muted p-3 sm:p-5" aria-hidden="true">
-          <CaseSheet story={story} labels={sheetLabels} footer={false} />
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className={`rounded-2xl ${r(0)} ${hot(0)}`}><CaseSheet story={story} labels={sheetLabels} footer={false} /></div>
+          <div className={`mt-3 grid gap-3 rounded-2xl sm:grid-cols-2 ${r(1)} ${hot(1)}`}>
             <AskMock title={t('panelShow.askCase')} q={story.caseQ.q} a={story.caseQ.a} />
             <AskMock title={t('panelShow.askClient')} q={story.excess.q} a={story.excess.a} source={story.excess.ref} />
           </div>
@@ -277,7 +291,7 @@ function PanelShow() {
         <div>
           <dl className="space-y-4">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n}>
+              <div key={n} style={delay(n - 1)} className={r(n <= 2 ? 0 : n === 3 ? 1 : 2)}>
                 <dt className="font-semibold">{t(`advisor.f${n}t`)}</dt>
                 <dd className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{t(`advisor.f${n}d`)}</dd>
               </div>
@@ -298,27 +312,28 @@ function Results({ report }: { report: EvalReport | null }) {
   const s = report?.summary;
   if (!report?.available || !s || !report.results) return <Body><Title title={t('results.title')} lead={t('evals.none')} /></Body>;
   const times = Object.values(s.intake_times_s).filter((v): v is number => v != null);
-  const failed = report.results.filter((r) => !r.passed);
+  const failed = report.results.filter((x) => !x.passed);
+  const { r, hot, delay } = useSteps('results');
   return (
     <Body>
       <Title title={t('results.title')} lead={t('results.lead')} />
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-3xl border bg-card p-6">
+        <div style={delay(0)} className={`rounded-3xl border bg-card p-6 ${r(0)}`}>
           <p className="font-display text-[clamp(2.6rem,6vh,4.2rem)] font-semibold leading-none">{s.passed}<span className="text-muted-foreground">/{s.cases}</span></p>
           <p className="mt-2 text-muted-foreground">{t('results.passed')}</p>
         </div>
-        <div className="rounded-3xl border bg-card p-6">
+        <div style={delay(2)} className={`rounded-3xl border bg-card p-6 ${r(0)}`}>
           <p className="font-display text-[clamp(2.6rem,6vh,4.2rem)] font-semibold leading-none text-emerald-600">{s.isolation.leaks}</p>
           <p className="mt-2 text-muted-foreground">{t('results.isolation', { n: s.isolation.cross_queries })}</p>
         </div>
         {times.length > 0 && (
-          <div className="rounded-3xl border bg-card p-6">
+          <div style={delay(4)} className={`rounded-3xl border bg-card p-6 ${r(0)}`}>
             <p className="font-display text-[clamp(2.6rem,6vh,4.2rem)] font-semibold leading-none">{Math.min(...times)}–{Math.max(...times)}<span className="text-2xl text-muted-foreground"> s</span></p>
             <p className="mt-2 text-muted-foreground">{t('results.time')}</p>
           </div>
         )}
       </div>
-      <div className="mt-5 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div className={`mt-5 grid gap-6 rounded-2xl lg:grid-cols-[1.2fr_1fr] ${r(1)} ${hot(1)}`}>
         {failed.length > 0 && (
           <div>
             <p className="mb-2 text-sm font-semibold text-muted-foreground">{t('results.failed')}</p>
@@ -350,9 +365,10 @@ function Credits() {
       <ExternalLink className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
     </a>
   );
+  const { r, hot } = useSteps('credits');
   return (
     <Body>
-      <div className="mb-[clamp(1rem,3.5vh,2.5rem)] flex items-center gap-5">
+      <div className={`mb-[clamp(1rem,3.5vh,2.5rem)] flex items-center gap-5 rounded-3xl ${r(0)} ${hot(0)}`}>
         <a href="https://francodorrego.com" target="_blank" rel="noreferrer" className="shrink-0">
           <img src="/franco.jpg" alt={t('credits.photoAlt')} width={112} height={112} onError={(e) => { const i = e.currentTarget; if (!i.dataset.fallback) { i.dataset.fallback = '1'; i.src = 'https://avatars.githubusercontent.com/u/135841706?v=4'; } }}
             className="h-[clamp(72px,14vh,112px)] w-[clamp(72px,14vh,112px)] rounded-full border-4 border-white object-cover shadow-xl" />
@@ -362,7 +378,7 @@ function Credits() {
           <p className="mt-2 text-[clamp(0.95rem,0.6vh+0.7vw,1.15rem)] text-muted-foreground">{t('credits.lead')} <a href="https://francodorrego.com" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">francodorrego.com</a></p>
         </div>
       </div>
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className={`grid gap-8 rounded-3xl lg:grid-cols-2 ${r(1)} ${hot(1)}`}>
         <div className="space-y-3">
           <Card href="https://francodorrego.com" title="francodorrego.com" sub={t('credits.portfolio')} icon={ExternalLink} />
           <Card href="https://ardumaker.com" title="ardumaker.com" sub={t('credits.company')} icon={Server} />

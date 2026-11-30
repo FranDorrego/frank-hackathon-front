@@ -107,7 +107,7 @@ body {
 
 /* slide deck */
 .deck-slide {
-  transition: transform 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -119,4 +119,24 @@ body {
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent 0, #000 3.5%, #000 96.5%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 4%, #000 96%, transparent 100%);
   mask-composite: intersect;
+}
+
+/* self-presentation: spotlight on what the narrator is talking about, captions that pop in */
+.tour-hot {
+  position: relative;
+  z-index: 5;
+  animation: tour-pulse 1.3s ease-in-out infinite;
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.55), 0 24px 48px -16px hsl(var(--primary) / 0.45);
+}
+@keyframes tour-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px hsl(var(--primary) / 0.55), 0 24px 48px -16px hsl(var(--primary) / 0.45); }
+  50% { box-shadow: 0 0 0 7px hsl(var(--primary) / 0.22), 0 28px 56px -14px hsl(var(--primary) / 0.55); }
+}
+.tour-caption { animation: tour-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+@keyframes tour-pop {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hot, .tour-caption { animation: none; }
 }
