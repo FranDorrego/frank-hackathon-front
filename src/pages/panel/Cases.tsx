@@ -2,7 +2,9 @@ import { AlertTriangle, CheckCircle2, FlaskConical, Image as ImageIcon, Inbox, M
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, type CaseListItem } from '../../lib/api';
+import { QRCodeSVG } from 'qrcode.react';
 import { useI18n } from '../../i18n';
+import { phoneTestUrl } from '../../lib/demo';
 import { StatusBadge, UrgencyText, formatTime } from './Badges';
 
 /**
@@ -112,6 +114,15 @@ export function Cases() {
               </div>
             ))}
           </div>
+
+          <a href={phoneTestUrl()} target="_blank" rel="noreferrer" className="flex flex-wrap items-center gap-5 rounded-2xl border-2 border-primary/40 bg-card p-4 transition hover:border-primary">
+            <span className="rounded-xl border bg-white p-2"><QRCodeSVG value={phoneTestUrl()} size={132} marginSize={0} level="M" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-2xl font-semibold leading-tight">{t('qr.card')}</span>
+              <span className="mt-1 block max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t('qr.cardLead')}</span>
+              <span className="mt-2 block font-mono text-sm text-primary">{phoneTestUrl().replace(/^https?:\/\//, '')}</span>
+            </span>
+          </a>
 
           <section>
             <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Radio className="h-4 w-4 text-emerald-600" />{L('A acontecer agora', 'Happening now')}</h2>

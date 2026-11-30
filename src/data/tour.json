@@ -50,6 +50,32 @@
       "Este projeto foi feito pelo Franco Dorrego para o FRANK Hackathon, com uma ajudinha do Claude.",
       "O código, a infraestrutura e o portefólio estão todos neste ecrã.",
       "[cheerful] Obrigada por ter ficado até ao fim. Até à próxima!"
+    ],
+    "outro": [
+      "[excited] E agora é a sua vez! Aponte a câmara para o código QR e abra um sinistro a sério.",
+      "[playful] Enquanto isso, vamos espreitar o outro lado: o painel do mediador."
+    ],
+    "panel-1": [
+      "Este é o painel do mediador. Vamos por partes, que é simples.",
+      "Primeiro, criar um cliente: nome, número de telemóvel e língua. Um clique, e já está!",
+      "[warmly] Nesse instante, o cliente ganha o seu próprio RAG, só dele."
+    ],
+    "panel-2": [
+      "Depois, carrega-se a apólice: o tipo de seguro, o número e o ficheiro.",
+      "O sistema lê o documento e guarda-o no RAG desse cliente. A partir daí, o assistente já responde com base nessa apólice.",
+      "[cheerful] E o cliente novo aparece logo no teste do telemóvel, pronto a experimentar!"
+    ],
+    "panel-3": [
+      "Os testes automáticos veem-se aqui, como se fossem casos abertos.",
+      "Cada um é uma conversa completa, com o resultado à vista: aprovado, ou reprovado."
+    ],
+    "panel-4": [
+      "E aqui chegam os casos, em direto. Cada mensagem do cliente aparece na hora.",
+      "Abre-se o caso e está lá tudo: os dados, a cláusula citada, as fotografias e a conversa.",
+      "Trata-se ali mesmo: muda-se o estado, descarrega-se o PDF, ou faz-se uma pergunta ao caso."
+    ],
+    "panel-end": [
+      "[excited] E pronto! O painel fica aberto. Use o código QR, abra um sinistro, e veja-o chegar aqui, em direto."
     ]
   },
   "en": {
@@ -92,6 +118,32 @@
       "This project was made by Franco Dorrego for the FRANK Hackathon, with a little help from Claude.",
       "The code, the infrastructure and the portfolio are all on this screen.",
       "[cheerful] Thanks for staying to the end. See you around!"
+    ],
+    "outro": [
+      "[excited] And now it's your turn! Point your camera at the QR code and open a real claim.",
+      "[playful] Meanwhile, let's peek at the other side: the advisor's panel."
+    ],
+    "panel-1": [
+      "This is the advisor's panel. Let's take it step by step, it's simple.",
+      "First, create a client: name, mobile number and language. One click, and done!",
+      "[warmly] Right then, the client gets their own RAG, theirs alone."
+    ],
+    "panel-2": [
+      "Next, load the policy: the type of insurance, the number and the file.",
+      "The system reads the document and stores it in that client's RAG. From then on, the assistant answers from that policy.",
+      "[cheerful] And the new client shows up in the phone test right away, ready to try!"
+    ],
+    "panel-3": [
+      "The automated tests show up here, as if they were open cases.",
+      "Each one is a full conversation, with the result in view: passed, or failed."
+    ],
+    "panel-4": [
+      "And here the cases arrive, live. Every message from the client shows up at once.",
+      "Open the case and it's all there: the details, the clause cited, the photos and the conversation.",
+      "Handle it right there: change the status, download the PDF, or ask the case a question."
+    ],
+    "panel-end": [
+      "[excited] And that's it! The panel stays open. Use the QR code, open a claim, and watch it arrive here, live."
     ]
   }
 }

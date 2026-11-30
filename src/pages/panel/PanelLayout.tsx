@@ -1,9 +1,11 @@
-import { ArrowLeft, Briefcase, LogOut, ShieldCheck, Users } from 'lucide-react';
+import { ArrowLeft, Briefcase, LogOut, PlayCircle, ShieldCheck, Users } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LangSwitch } from '../../components/LangSwitch';
 import { api, auth } from '../../lib/api';
 import { useI18n } from '../../i18n';
+import { ensureDemoLogin } from '../../lib/demo';
+import { PanelTour } from './PanelTour';
 
 interface Me {
   name: string;
@@ -17,12 +19,17 @@ export function PanelLayout() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // ?tour=1: the page's own presentation continues here, signed in as the public demo advisor
+  const fromTour = new URLSearchParams(location.search).get('tour') === '1';
+  const [tour, setTour] = useState<'' | 'auto' | 'ask'>(fromTour ? 'auto' : '');
+
   useEffect(() => {
-    if (!auth.access) {
-      setFailed(true);
-      return;
-    }
-    api<Me>('/api/me').then(setMe).catch(() => setFailed(true));
+    (async () => {
+      if (fromTour) await ensureDemoLogin();
+      if (!auth.access) { setFailed(true); return; }
+      api<Me>('/api/me').then(setMe).catch(() => setFailed(true));
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (failed) return <Navigate to={`/panel/login?next=${encodeURIComponent(location.pathname)}`} replace />;
@@ -42,6 +49,9 @@ export function PanelLayout() {
           <NavLink to="/panel/clients" className={({ isActive }) => `${item} ${isActive ? 'bg-primary text-white' : 'text-ink-mute hover:text-ink-text'}`}>
             <Users className="h-4 w-4" /> {t('panel.clients')}
           </NavLink>
+          <button type="button" onClick={() => setTour('ask')} className={`${item} border border-primary/60 text-ink-text hover:bg-primary/20 md:mt-3`}>
+            <PlayCircle className="h-4 w-4 text-primary" /> {t('ptour.button')}
+          </button>
         </nav>
         <div className="flex items-center gap-2 md:mt-auto md:flex-col md:items-start md:gap-3">
           <LangSwitch dark />
@@ -56,6 +66,7 @@ export function PanelLayout() {
         <p className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-foreground">{t('footer.disclaimer')}</p>
         <Outlet />
       </main>
+      {tour && <PanelTour auto={tour === 'auto'} onDone={() => { setTour(''); navigate('/panel/cases', { replace: true }); }} />}
     </div>
   );
 }

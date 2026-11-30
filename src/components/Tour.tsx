@@ -1,4 +1,5 @@
 import { Maximize, Mic, Pause, Play, Square, Volume2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import script from '../data/tour.json';
 import { useI18n, type Lang } from '../i18n';
@@ -22,12 +23,14 @@ interface TourCtx {
   seg: (id: string) => number;
   open: () => void;
   stop: () => void;
+  /** after the last slide: the QR takes the whole screen, then shrinks away before the panel opens */
+  outro: '' | 'big' | 'leaving';
   /** called by the film slide when the video ends */
   filmEnded: () => void;
   /** set by the deck bridge */
   bind: (go: (id: string) => void) => void;
 }
-const Ctx = createContext<TourCtx>({ running: false, paused: false, toggle: () => undefined, slide: '', seg: () => Infinity, open: () => undefined, stop: () => undefined, filmEnded: () => undefined, bind: () => undefined });
+const Ctx = createContext<TourCtx>({ running: false, paused: false, toggle: () => undefined, slide: '', outro: '', seg: () => Infinity, open: () => undefined, stop: () => undefined, filmEnded: () => undefined, bind: () => undefined });
 export const useTour = () => useContext(Ctx);
 
 /** delivery directions for the recorded voice, e.g. [cheerful]: never shown, never read by the browser voice */
@@ -66,6 +69,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [caption, setCaption] = useState('');
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [outro, setOutro] = useState<'' | 'big' | 'leaving'>('');
+  const navigate = useNavigate();
   const hold = useRef(false);
   const onFilm = useRef(false);
   const [full, setFull] = useState(true);
@@ -94,7 +99,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     run.current++;
     silence();
     film.current?.(); film.current = null;
-    hold.current = false; setPaused(false);
+    hold.current = false; setPaused(false); setOutro('');
     setRunning(false); setSlide(''); setSeg(-1); setCaption('');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
   }, []);
@@ -177,11 +182,25 @@ export function TourProvider({ children }: { children: ReactNode }) {
       }
     }
     if (mine !== run.current) return;
+    // the audience's turn: the QR fills the screen, then the page moves on to the advisor's panel
+    setSlide(''); setSeg(-1); setOutro('big');
+    const last = SCRIPT[lang].outro ?? [];
+    for (let i = 0; i < last.length; i++) {
+      await gate(mine);
+      if (mine !== run.current) return;
+      setCaption(plain(last[i]));
+      await speak('outro', i, plain(last[i]), mine);
+      if (mine !== run.current) return;
+      if (i === 0) await wait(3500);
+    }
+    setCaption(''); setOutro('leaving');
+    await wait(750);
+    if (mine !== run.current) return;
     run.current++;
-    for (let v = MUSIC_VOL; v > 0; v -= 0.01) { tune.volume = Math.max(v, 0); await wait(120); }
     tune.pause(); music.current = null;
-    setRunning(false); setSlide(''); setSeg(-1); setCaption('');
-  }, [full, lang, speak]);
+    setRunning(false); setOutro('');
+    navigate('/panel/cases?tour=1');
+  }, [full, lang, speak, gate, navigate]);
 
   useEffect(() => {
     if (!running) return;
@@ -196,12 +215,12 @@ export function TourProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => { run.current++; silence(); }, []);
 
   const value = useMemo<TourCtx>(() => ({
-    running, paused, toggle, slide,
+    running, paused, toggle, slide, outro,
     seg: (id) => (running && slide === id ? seg : Infinity),
     open: () => setDialog(true), stop,
     filmEnded: () => { film.current?.(); },
     bind: (fn) => { go.current = fn; },
-  }), [running, paused, toggle, slide, seg, stop]);
+  }), [running, paused, toggle, slide, outro, seg, stop]);
 
   const narrator = recorded[lang] ? t('tour.voiceRecorded') : browserVoice ? t('tour.voiceBrowser') : t('tour.voiceNone');
   return (

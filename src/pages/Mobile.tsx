@@ -9,7 +9,7 @@ import { useI18n } from '../i18n';
  * messaging view, photos included. It is the same back end as the demo on the landing page,
  * so every conversation shows up live on the advisor's panel.
  */
-interface DemoClient { name: string; first_name: string; phone: string; language: 'pt' | 'en'; blurb: string; policies: { type: string; number: string }[] }
+interface DemoClient { is_new?: boolean; name: string; first_name: string; phone: string; language: 'pt' | 'en'; blurb: string; policies: { type: string; number: string }[] }
 interface Session { session_token: string; case_reference: string }
 interface Bubble { id: string; role: 'client' | 'agent' | 'card'; text: string; time: string; images?: string[]; files?: string[]; card?: { kind: 'created' | 'escalated'; reference: string } }
 
@@ -125,7 +125,7 @@ export function Mobile() {
               className="flex w-full items-center gap-4 rounded-2xl border-2 bg-card p-4 text-left shadow-sm transition active:scale-[0.98] disabled:opacity-60">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-display text-lg font-semibold text-white" style={{ background: COLORS[i % COLORS.length] }}>{c.first_name[0]}</span>
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block text-[17px] font-semibold">{L('Começar como', 'Start as')} {c.first_name}</span>
+                <span className="block text-[17px] font-semibold">{L('Começar como', 'Start as')} {c.first_name}{c.is_new && <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 align-middle text-[11px] font-semibold text-emerald-700">{L('novo', 'new')}</span>}</span>
                 <span className="mt-0.5 block text-sm text-muted-foreground">{c.policies.map((p) => t(`panel.types.${p.type}`)).join(', ')} · {c.language === 'pt' ? 'Português' : 'English'}</span>
               </span>
               {client?.phone === c.phone ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> : <Send className="h-5 w-5 text-primary" />}
