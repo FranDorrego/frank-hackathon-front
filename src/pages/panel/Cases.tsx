@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, FlaskConical, Image as ImageIcon, Inbox, MessageCircle, Radio, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, type CaseListItem } from '../../lib/api';
 import { QRCodeSVG } from 'qrcode.react';
 import { useI18n } from '../../i18n';
@@ -39,7 +39,9 @@ function ago(iso: string, lang: string) {
 export function Cases() {
   const { t, lang } = useI18n();
   const L = (pt: string, en: string) => (lang === 'pt' ? pt : en);
-  const [tab, setTab] = useState<Tab>('cases');
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = params.get('tab') === 'tests' ? 'tests' : 'cases';
+  const setTab = (next: Tab) => setParams(next === 'tests' ? { tab: 'tests' } : {}, { replace: true });
   const [rows, setRows] = useState<Row[] | null>(null);
   const [tests, setTests] = useState<Row[]>([]);
   const [evalLive, setEvalLive] = useState<LiveEval>({ running: false });
@@ -119,7 +121,7 @@ export function Cases() {
             ))}
           </div>
 
-          <a href={phoneTestUrl()} target="_blank" rel="noreferrer" className="flex flex-wrap items-center gap-5 rounded-2xl border-2 border-primary/40 bg-card p-4 transition hover:border-primary">
+          <a data-tour="qr-card" href={phoneTestUrl()} target="_blank" rel="noreferrer" className="flex flex-wrap items-center gap-5 rounded-2xl border-2 border-primary/40 bg-card p-4 transition hover:border-primary">
             <span className="rounded-xl border bg-white p-2"><QRCodeSVG value={phoneTestUrl()} size={132} marginSize={0} level="M" /></span>
             <span className="min-w-0 flex-1">
               <span className="block font-display text-2xl font-semibold leading-tight">{t('qr.card')}</span>
@@ -128,7 +130,7 @@ export function Cases() {
             </span>
           </a>
 
-          <section>
+          <section data-tour="live">
             <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Radio className="h-4 w-4 text-emerald-600" />{L('A acontecer agora', 'Happening now')}</h2>
             {live.length === 0 ? (
               <p className="rounded-2xl border border-dashed bg-card/60 p-5 text-sm text-muted-foreground">
@@ -142,7 +144,7 @@ export function Cases() {
             )}
           </section>
 
-          <section>
+          <section data-tour="history">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold"><Inbox className="h-4 w-4 text-primary" />{L('Histórico', 'History')}</h2>
               <div className="flex flex-wrap gap-1">
@@ -233,7 +235,7 @@ function Tests({ tests, live, lang, L }: { tests: Row[]; live: LiveEval; lang: s
           'Each test is a full conversation between the real agent and a client simulated by another model. You can watch them run here, with the result of each one, failures included.')}
       </p>
       {total > 0 && (
-        <div className="rounded-2xl border bg-card p-4">
+        <div data-tour="tests-progress" className="rounded-2xl border bg-card p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="font-semibold">{live.running ? L('Bateria de testes a correr', 'Test run in progress') : L('Última bateria de testes', 'Latest test run')}</p>
             <p className="font-display text-2xl font-semibold">{done}<span className="text-muted-foreground">/{total}</span> <span className="text-sm font-normal text-emerald-600">{live.passed ?? 0} {L('aprovados', 'passed')}</span></p>
@@ -248,7 +250,7 @@ function Tests({ tests, live, lang, L }: { tests: Row[]; live: LiveEval; lang: s
         </div>
       )}
       {(live.results?.length ?? 0) > 0 && (
-        <ul className="grid gap-2 lg:grid-cols-2">
+        <ul data-tour="tests-results" className="grid gap-2 lg:grid-cols-2">
           {[...(live.results ?? [])].reverse().map((r) => (
             <li key={r.id}>
               <Link to={tests.some((c) => c.id === r.case_id) ? `/panel/cases/${r.case_id}` : '#'} className="flex items-start gap-3 rounded-xl border bg-card px-3 py-2.5 text-sm hover:border-primary">

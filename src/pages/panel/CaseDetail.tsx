@@ -56,7 +56,7 @@ export function CaseDetail() {
             {c.intake_seconds != null && ` · ${t('panel.intakeTime')}: ${Math.round(c.intake_seconds / 60)} min`}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div data-tour="case-actions" className="flex flex-wrap gap-2">
           <select aria-label={t('panel.setStatus')} value="" onChange={(e) => e.target.value && setStatus(e.target.value)} className="rounded-md border bg-card px-2 py-2 text-sm">
             <option value="">{t('panel.setStatus')}…</option>
             {['ready_for_advisor', 'in_progress', 'closed', 'escalated'].map((s) => <option key={s} value={s}>{t(`panel.statuses.${s}`)}</option>)}
@@ -66,7 +66,7 @@ export function CaseDetail() {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div data-tour="case-main" className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)]">
         {/* left: data and summary */}
         <div className="space-y-6">
           <Card title={t('panel.summary')}>

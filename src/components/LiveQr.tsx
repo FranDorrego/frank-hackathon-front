@@ -23,12 +23,12 @@ export function LiveChats({ chats, max = 3, dark = false }: { chats: LiveChat[];
 }
 
 /** The small QR that stays in the corner, with the conversations that come in while it is on screen. */
-export function QrBadge({ live = true }: { live?: boolean }) {
+export function QrBadge({ live = true, corner = 'top' }: { live?: boolean; corner?: 'top' | 'bottom' }) {
   const { t } = useI18n();
   const chats = useDemoLive(live);
   const url = phoneTestUrl();
   return (
-    <div className="fixed right-3 top-[4.25rem] z-40 hidden w-[17.5rem] rounded-2xl border bg-white p-2 shadow-xl sm:block xl:right-6">
+    <div data-tour="qr" className={`fixed right-3 z-[58] hidden w-[17.5rem] rounded-2xl border bg-white p-2 shadow-xl sm:block xl:right-6 ${corner === 'top' ? 'top-[4.25rem]' : 'bottom-24'}`}>
       <a href={url} target="_blank" rel="noreferrer" aria-label={t('qr.label')} className="flex items-center justify-end gap-3 pl-1">
         <span className="text-right text-[13px] font-semibold leading-tight text-slate-900">{t('qr.label')}<span className="mt-0.5 block text-[11px] font-normal text-slate-500">{t('qr.hint')}</span></span>
         <QRCodeSVG value={url} size={84} marginSize={0} level="M" />

@@ -44,3 +44,6 @@ export function useDemoLive(on = true, everyMs = 3000) {
 }
 
 export const phoneTestUrl = () => `${window.location.origin}/m`;
+
+/** Lets the panel's presentation ask a real page to show something (e.g. fill the new-client form). */
+export const tourBus = new EventTarget();

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api, type ClientT } from '../../lib/api';
 import { useI18n } from '../../i18n';
+import { tourBus } from '../../lib/demo';
 import { AskBox } from './AskBox';
 
 const ragColor = (s: string) => (s === 'ready' ? 'text-success' : s === 'error' ? 'text-danger' : 'text-warning');
@@ -16,6 +17,14 @@ export function Clients() {
 
   useEffect(() => {
     api<ClientT[]>('/api/clients').then(setClients).catch(() => setClients([]));
+  }, []);
+  // the panel's presentation fills this form in to show the step; nothing is submitted
+  useEffect(() => {
+    const fill = () => setForm({ name: 'Sofia Almeida', phone: '+351910000123', language: 'pt' });
+    const clear = () => setForm({ name: '', phone: '+351', language: 'pt' });
+    tourBus.addEventListener('fill-client', fill);
+    tourBus.addEventListener('clear', clear);
+    return () => { tourBus.removeEventListener('fill-client', fill); tourBus.removeEventListener('clear', clear); };
   }, []);
 
   async function create(e: FormEvent) {
@@ -34,7 +43,7 @@ export function Clients() {
       <div>
         <h1 className="mb-5 text-2xl font-semibold">{t('panel.clients')}</h1>
         {!clients ? <p className="text-muted-foreground">{t('panel.loading')}</p> : (
-          <div className="overflow-x-auto rounded-xl border bg-card">
+          <div data-tour="clients-table" className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
                 <tr><th className="px-4 py-2.5">{t('panel.name')}</th><th className="px-4 py-2.5">{t('panel.phone')}</th><th className="px-4 py-2.5">{t('panel.contracts')}</th><th className="px-4 py-2.5">{t('panel.rag')}</th><th className="px-4 py-2.5">{t('panel.cases')}</th></tr>
@@ -57,7 +66,7 @@ export function Clients() {
           </div>
         )}
       </div>
-      <form onSubmit={create} className="h-fit space-y-3 rounded-xl border bg-card p-4">
+      <form data-tour="new-client" onSubmit={create} className="h-fit space-y-3 rounded-xl border bg-card p-4">
         <h2 className="flex items-center gap-2 text-sm font-semibold"><Plus className="h-4 w-4" />{t('panel.newClient')}</h2>
         <label className="block text-xs">{t('panel.name')}<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm" /></label>
         <label className="block text-xs">{t('panel.phone')}<input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="mt-1 w-full rounded-md border bg-background px-3 py-2 font-mono text-sm" /></label>
@@ -124,7 +133,7 @@ export function ClientDetail() {
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
-          <section className="rounded-xl border bg-card p-4">
+          <section data-tour="contracts" className="rounded-xl border bg-card p-4">
             <h2 className="mb-3 text-sm font-semibold">{t('panel.contracts')}</h2>
             {c.contracts.length ? (
               <ul className="space-y-2 text-sm">
@@ -137,7 +146,7 @@ export function ClientDetail() {
               </ul>
             ) : <p className="text-sm text-muted-foreground">—</p>}
           </section>
-          <form onSubmit={upload} className="space-y-3 rounded-xl border bg-card p-4">
+          <form data-tour="add-contract" onSubmit={upload} className="space-y-3 rounded-xl border bg-card p-4">
             <h2 className="flex items-center gap-2 text-sm font-semibold"><Upload className="h-4 w-4" />{t('panel.addContract')}</h2>
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="block text-xs">{t('panel.type')}
