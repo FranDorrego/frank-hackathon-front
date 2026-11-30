@@ -35,24 +35,24 @@ def auth_fail(r: requests.Response) -> None:
 
 
 def pick_voice(key: str) -> str:
-    """A calm premade voice that handles European Portuguese and English (needs the voices_read permission)."""
+    """A lively storytelling premade voice that handles European Portuguese and English (needs the voices_read permission)."""
     r = requests.get(f"{API}/v1/voices", headers={"xi-api-key": key}, timeout=30)
     auth_fail(r)
     r.raise_for_status()
     voices = r.json()["voices"]
-    calm = ("calm", "soft", "warm", "narration", "narrative", "conversational", "informative")
+    calm = ("energetic", "upbeat", "expressive", "confident", "narrative", "story", "social", "conversational", "warm")
     def score(v):
         labels = " ".join(str(x) for x in (v.get("labels") or {}).values()).lower()
         langs = {l.get("language") for l in (v.get("verified_languages") or [])}
         return (("pt" in langs) + ("en" in langs) + any(c in labels for c in calm) + (v.get("category") == "premade"))
     best = max(voices, key=score)
-    print(f"voice: {best['name']} ({best['voice_id']})")
+    print(f"voice: {best['name']} ({best['voice_id']}) labels={best.get('labels')}")
     return best["voice_id"]
 
 
 def tts(key: str, voice: str, model: str, text: str, lang: str, out: str) -> None:
     body = {"text": text, "model_id": model, "language_code": lang,
-            "voice_settings": {"stability": 0.55, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": True}}
+            "voice_settings": {"stability": 0.32, "similarity_boost": 0.8, "style": 0.5, "use_speaker_boost": True}}
     headers = {"xi-api-key": key, "Accept": "audio/mpeg", "Content-Type": "application/json"}
     url = f"{API}/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
     r = requests.post(url, headers=headers, json=body, timeout=180)
