@@ -11,7 +11,9 @@ import { tourBus } from '../../lib/demo';
  * The panel presenting itself. Nothing is mocked: the presentation drives the real panel, opens
  * the real pages and lights up the part the narrator is talking about, with whatever data is there.
  */
-const STEPS = ['panel-1', 'panel-2', 'panel-3', 'panel-4', 'panel-end'] as const;
+const STEPS = ['panel-1', 'panel-2', 'panel-4', 'panel-end'] as const;
+/** chip labels of the three steps (i18n ptour.s*) */
+const CHIPS = ['s1', 's2', 's4'];
 const LINES = script as unknown as Record<Lang, Record<string, string[]>>;
 const plain = (s: string) => s.replace(/\[[^\]]*\]\s*/g, '').trim();
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -75,7 +77,6 @@ export function PanelTour({ auto, onDone }: { auto: boolean; onDone: () => void 
     const PLAN: Record<string, [string | null, string, (() => void)?][]> = {
       'panel-1': [['/panel/clients', 'clients-table'], [null, 'new-client', () => tourBus.dispatchEvent(new Event('fill-client'))], [null, 'new-client']],
       'panel-2': [[client ? `/panel/clients/${client.id}` : null, 'add-contract'], [null, 'contracts'], [null, 'qr']],
-      'panel-3': [['/panel/cases?tab=tests', 'tests-progress'], [null, 'tests-results']],
       'panel-4': [['/panel/cases', 'live'], [kase ? `/panel/cases/${kase.id}` : null, 'case-main'], [null, 'case-actions']],
       'panel-end': [['/panel/cases', 'qr-card']],
     };
@@ -132,16 +133,16 @@ export function PanelTour({ auto, onDone }: { auto: boolean; onDone: () => void 
     );
   }
 
-  const n = Math.min(step, 3);
+  const n = Math.min(step, 2);
   return (
     <>
       <Spotlight target={target} />
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[60]">
         <div className="h-1 bg-slate-900/10"><div className="h-full bg-primary transition-[width] duration-500" style={{ width: `${((step + (seg + 1) / 4) / STEPS.length) * 100}%` }} /></div>
         <ol className="mx-auto mt-3 flex w-fit max-w-[92vw] flex-wrap justify-center gap-1.5 rounded-full bg-slate-900/90 p-1.5 shadow-xl">
-          {[1, 2, 3, 4].map((k) => (
+          {[1, 2, 3].map((k) => (
             <li key={k} className={`flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium transition-colors duration-300 ${k - 1 === n ? 'bg-primary text-white' : k - 1 < n ? 'text-emerald-300' : 'text-white/60'}`}>
-              <span className="font-display">{k}</span><span className={k - 1 === n ? '' : 'hidden lg:inline'}>{t(`ptour.s${k}`)}</span>
+              <span className="font-display">{k}</span><span className={k - 1 === n ? '' : 'hidden lg:inline'}>{t(`ptour.${CHIPS[k - 1]}`)}</span>
             </li>
           ))}
         </ol>

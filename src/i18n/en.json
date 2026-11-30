@@ -384,7 +384,7 @@
   "ptour": {
     "button": "Presentation",
     "title": "Panel presentation",
-    "lead": "A short walkthrough with voice: how to create a client, load the policy, see the tests and handle the cases coming in.",
+    "lead": "A short walkthrough with voice: how to create a client, load the policy and handle the cases coming in.",
     "step": "Step",
     "of": "of",
     "s1": "Create a client",
