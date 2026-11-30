@@ -319,7 +319,7 @@
     "wa": "The WhatsApp channel is implemented and switched off in the public demo: here the conversation comes in through the web, along the same path."
   },
   "rag": {
-    "title": "One knowledge base per client",
+    "title": "One RAG per client, 100% isolation",
     "lead": "Every client has their own RAG on ArduMaker, holding their policies. Every case gets another one, with the conversation and its data. There is no shared index.",
     "p1t": "The server chooses",
     "p1d": "The knowledge base is resolved from the session. The model never receives or picks an identifier, so a malicious instruction cannot point it at another client.",
@@ -366,6 +366,12 @@
     "voiceNone": "This device has no voice available: the presentation runs with captions.",
     "cancel": "Not now",
     "start": "Start",
-    "stop": "Stop"
+    "stop": "Stop",
+    "pause": "Pause",
+    "resume": "Resume"
+  },
+  "qr": {
+    "label": "Try it on your phone",
+    "hint": "Point your camera"
   }
 }

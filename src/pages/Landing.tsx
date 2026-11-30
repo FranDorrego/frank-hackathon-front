@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight, Bot, Database, ExternalLink, Github, LayoutDashboard, Lock, MessageSquare, MonitorSmartphone, PlayCircle, Server, ShieldCheck, Smartphone, Workflow, XCircle } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChatDemo } from '../components/ChatDemo';
@@ -35,10 +36,27 @@ export function Landing() {
 
 function Stage({ slides }: { slides: Slide[] }) {
   const tour = useTour();
-  return <Deck slides={slides} header={<><TourBridge /><Header /></>} onUserNav={tour.running ? tour.stop : undefined} />;
+  return <Deck slides={slides} header={<><TourBridge /><Header /><PhoneQr /></>} onUserNav={tour.running ? tour.stop : undefined} />;
 }
 
 /** Gives the tour the deck's navigation. */
+/** QR to the phone test: on the demo slide, and from there to the end while the page presents itself. */
+function PhoneQr() {
+  const { t } = useI18n();
+  const { index } = useDeck();
+  const tour = useTour();
+  const DEMO = 2;
+  if (index < DEMO || (!tour.running && index !== DEMO)) return null;
+  const url = `${window.location.origin}/m`;
+  return (
+    <a href={url} target="_blank" rel="noreferrer" aria-label={t('qr.label')}
+      className="fixed right-3 top-[4.25rem] z-40 hidden items-center gap-3 rounded-2xl border bg-white p-2 pl-3 shadow-xl sm:flex xl:right-6">
+      <span className="max-w-[9.5rem] text-right text-[13px] font-semibold leading-tight text-slate-900">{t('qr.label')}<span className="mt-0.5 block text-[11px] font-normal text-slate-500">{t('qr.hint')}</span></span>
+      <QRCodeSVG value={url} size={84} marginSize={0} level="M" />
+    </a>
+  );
+}
+
 function TourBridge() {
   const { go } = useDeck();
   const { bind } = useTour();
@@ -141,7 +159,7 @@ function Hero() {
 function Film() {
   const { active } = useDeck();
   const tour = useTour();
-  return <div className="h-full"><FilmSlide active={active('video')} tour={tour.running} onEnded={tour.filmEnded} /></div>;
+  return <div className="h-full"><FilmSlide active={active('video')} tour={tour.running} paused={tour.paused} onEnded={tour.filmEnded} /></div>;
 }
 
 function Demo() {

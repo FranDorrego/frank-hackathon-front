@@ -1,4 +1,4 @@
-import { Maximize, Mic, Play, Square, Volume2 } from 'lucide-react';
+import { Maximize, Mic, Pause, Play, Square, Volume2 } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import script from '../data/tour.json';
 import { useI18n, type Lang } from '../i18n';
@@ -14,6 +14,9 @@ const SCRIPT = script as unknown as Script;
 
 interface TourCtx {
   running: boolean;
+  /** the presentation is on hold: voice, music and film wait */
+  paused: boolean;
+  toggle: () => void;
   slide: string;
   /** index of the sentence being spoken on `id`, or Infinity when the tour is not on that slide */
   seg: (id: string) => number;
@@ -24,12 +27,12 @@ interface TourCtx {
   /** set by the deck bridge */
   bind: (go: (id: string) => void) => void;
 }
-const Ctx = createContext<TourCtx>({ running: false, slide: '', seg: () => Infinity, open: () => undefined, stop: () => undefined, filmEnded: () => undefined, bind: () => undefined });
+const Ctx = createContext<TourCtx>({ running: false, paused: false, toggle: () => undefined, slide: '', seg: () => Infinity, open: () => undefined, stop: () => undefined, filmEnded: () => undefined, bind: () => undefined });
 export const useTour = () => useContext(Ctx);
 
 /** delivery directions for the recorded voice, e.g. [cheerful]: never shown, never read by the browser voice */
 const plain = (s: string) => s.replace(/\[[^\]]*\]\s*/g, '').trim();
-const MUSIC_VOL = 0.13;
+const MUSIC_VOL = 0.07;
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -62,6 +65,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [seg, setSeg] = useState(-1);
   const [caption, setCaption] = useState('');
   const [progress, setProgress] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const hold = useRef(false);
+  const onFilm = useRef(false);
   const [full, setFull] = useState(true);
   const [recorded, setRecorded] = useState<{ v?: string } & Partial<Record<Lang, boolean>>>({});
   const [browserVoice, setBrowserVoice] = useState(false);
@@ -88,9 +94,22 @@ export function TourProvider({ children }: { children: ReactNode }) {
     run.current++;
     silence();
     film.current?.(); film.current = null;
+    hold.current = false; setPaused(false);
     setRunning(false); setSlide(''); setSeg(-1); setCaption('');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
   }, []);
+
+  const toggle = useCallback(() => {
+    const next = !hold.current;
+    hold.current = next;
+    setPaused(next);
+    try {
+      if (next) { audio.current?.pause(); music.current?.pause(); window.speechSynthesis?.pause(); }
+      else { audio.current?.play().catch(() => undefined); if (!onFilm.current) music.current?.play().catch(() => undefined); window.speechSynthesis?.resume(); }
+    } catch { /* ignore */ }
+  }, []);
+  /** waits here while the presentation is on hold */
+  const gate = useCallback(async (mine: number) => { while (hold.current && mine === run.current) await wait(120); }, []);
 
   const speak = useCallback((id: string, i: number, text: string, mine: number) => new Promise<void>((resolve) => {
     const done = () => resolve();
@@ -135,10 +154,13 @@ export function TourProvider({ children }: { children: ReactNode }) {
       setSlide(id); setSeg(-1); setCaption('');
       go.current(id);
       await wait(id === SCRIPT.order[0] ? 700 : 520);
+      await gate(mine);
       if (id === 'video') {
+        onFilm.current = true;
         tune.pause();  // the film brings its own mix of the same tune
         await new Promise<void>((r) => { film.current = r; });
         film.current = null;
+        onFilm.current = false;
         if (mine === run.current) { tune.currentTime = 0; tune.play().catch(() => undefined); }
         told += 6; setProgress(told / total);
         continue;
@@ -146,6 +168,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
       const lines = SCRIPT[lang][id] ?? [];
       for (let i = 0; i < lines.length; i++) {
         if (mine !== run.current) return;
+        await gate(mine);
         setSeg(i); setCaption(plain(lines[i]));
         await speak(id, i, plain(lines[i]), mine);
         if (mine !== run.current) return;
@@ -162,19 +185,23 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!running) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') stop(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [running, stop]);
+    // space pauses and resumes; it must not reach the deck, where it would change slide
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') stop();
+      else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); toggle(); }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [running, stop, toggle]);
   useEffect(() => () => { run.current++; silence(); }, []);
 
   const value = useMemo<TourCtx>(() => ({
-    running, slide,
+    running, paused, toggle, slide,
     seg: (id) => (running && slide === id ? seg : Infinity),
     open: () => setDialog(true), stop,
     filmEnded: () => { film.current?.(); },
     bind: (fn) => { go.current = fn; },
-  }), [running, slide, seg, stop]);
+  }), [running, paused, toggle, slide, seg, stop]);
 
   const narrator = recorded[lang] ? t('tour.voiceRecorded') : browserVoice ? t('tour.voiceBrowser') : t('tour.voiceNone');
   return (
@@ -216,6 +243,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
       {running && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex items-end justify-center gap-3 px-4 pb-4">
           {caption && <p key={caption} className="tour-caption max-w-3xl rounded-2xl bg-slate-900/90 px-5 py-3 text-center text-[clamp(1rem,0.8vh+0.8vw,1.35rem)] font-medium leading-snug text-white shadow-xl" aria-live="polite">{caption}</p>}
+          <button type="button" onClick={toggle} className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-xl">
+            {paused ? <Play className="h-3.5 w-3.5 fill-current" /> : <Pause className="h-3.5 w-3.5 fill-current" />}{paused ? t('tour.resume') : t('tour.pause')}
+          </button>
           <button type="button" onClick={stop} className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-xl"><Square className="h-3.5 w-3.5 fill-current" />{t('tour.stop')}</button>
         </div>
       )}

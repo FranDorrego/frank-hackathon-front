@@ -10,7 +10,7 @@ import { useI18n } from '../i18n';
 /** The film plays slightly faster than it was rendered, to keep the story moving. */
 const FILM_RATE = 1.15;
 
-export function FilmSlide({ active, tour = false, onEnded }: { active: boolean; tour?: boolean; onEnded?: () => void }) {
+export function FilmSlide({ active, tour = false, paused = false, onEnded }: { active: boolean; tour?: boolean; paused?: boolean; onEnded?: () => void }) {
   const { t, lang } = useI18n();
   const [manifest, setManifest] = useState<Record<string, number | string> | null>(null);
   const [muted, setMuted] = useState(false);
@@ -38,6 +38,11 @@ export function FilmSlide({ active, tour = false, onEnded }: { active: boolean; 
       v.play().catch(() => undefined);
     });
   }, [active, ready, key, tour]);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !active || !tour) return;
+    if (paused) v.pause(); else if (v.paused && v.currentTime > 0) v.play().catch(() => undefined);
+  }, [paused, active, tour]);
   if (manifest && !ready) return <p className="flex h-full items-center justify-center text-muted-foreground">{t('videos.soon')}</p>;
   return (
     <div className="relative flex h-full items-center justify-center px-2 pb-3 pt-16 sm:px-6">

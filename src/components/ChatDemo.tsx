@@ -208,7 +208,7 @@ export function ChatDemo() {
           <p className="mb-2 text-sm font-semibold text-ink-text">{t('demo.pickScenario')}</p>
           <div className="flex flex-wrap gap-2">
             {visibleScenarios.map((s) => {
-              const text = client?.language === 'en' ? s.en : s.pt;
+              const text = lang === 'en' ? s.en : s.pt;
               return (
                 <button
                   key={s.id}

@@ -2,7 +2,7 @@ import { ArrowLeft, ChevronDown, Download, FileText, Image as ImageIcon, Refresh
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { RichText } from '../../components/RichText';
-import { api, download, type CaseDetail as CaseT, type TraceRun } from '../../lib/api';
+import { API, api, auth, download, type CaseDetail as CaseT, type TraceRun } from '../../lib/api';
 import { useI18n } from '../../i18n';
 import { AskBox } from './AskBox';
 import { StatusBadge, UrgencyText, formatTime } from './Badges';
@@ -26,7 +26,7 @@ export function CaseDetail() {
 
   useEffect(() => {
     load();
-    const iv = setInterval(load, 5000);
+    const iv = setInterval(load, 2500);
     return () => clearInterval(iv);
   }, [load]);
 
@@ -121,6 +121,7 @@ export function CaseDetail() {
                   <li key={f.id} className="flex items-start gap-2">
                     {f.kind === 'photo' ? <ImageIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : <FileText className="mt-0.5 h-4 w-4 shrink-0 text-primary" />}
                     <div className="min-w-0">
+                      {f.kind === 'photo' && <Thumb url={f.url} alt={f.original_name} />}
                       <button type="button" onClick={() => download(f.url, f.original_name)} className="font-medium text-primary hover:underline">{f.original_name}</button>
                       {f.description && <p className="text-xs text-muted-foreground">{f.description}</p>}
                     </div>
@@ -180,6 +181,20 @@ export function CaseDetail() {
       </div>
     </div>
   );
+}
+
+/** A case photo. The file endpoint needs the advisor's token, so it is fetched and shown from memory. */
+function Thumb({ url, alt }: { url: string; alt: string }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    let made = '';
+    fetch(`${API}${url}`, { headers: auth.access ? { Authorization: `Bearer ${auth.access}` } : {} })
+      .then((r) => (r.ok ? r.blob() : Promise.reject()))
+      .then((b) => { made = URL.createObjectURL(b); setSrc(made); })
+      .catch(() => undefined);
+    return () => { if (made) URL.revokeObjectURL(made); };
+  }, [url]);
+  return src ? <img src={src} alt={alt} className="mb-1.5 max-h-52 rounded-lg border object-cover" /> : null;
 }
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {

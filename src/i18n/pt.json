@@ -319,7 +319,7 @@
     "wa": "O canal WhatsApp está implementado e desligado na demo pública: aqui a conversa entra pela web, pelo mesmo caminho."
   },
   "rag": {
-    "title": "Uma base de conhecimento por cliente",
+    "title": "Um RAG por cliente, isolamento a 100%",
     "lead": "Cada cliente tem o seu próprio RAG na ArduMaker, com as suas apólices. Cada caso ganha outro, com a conversa e os dados. Não há um índice comum.",
     "p1t": "Quem escolhe é o servidor",
     "p1d": "A base resolve-se a partir da sessão. O modelo nunca recebe nem escolhe um identificador, por isso uma instrução maliciosa não o pode apontar para outro cliente.",
@@ -366,6 +366,12 @@
     "voiceNone": "Este dispositivo não tem voz disponível: a apresentação segue com legendas.",
     "cancel": "Agora não",
     "start": "Começar",
-    "stop": "Parar"
+    "stop": "Parar",
+    "pause": "Pausa",
+    "resume": "Continuar"
+  },
+  "qr": {
+    "label": "Experimente no telemóvel",
+    "hint": "Aponte a câmara"
   }
 }

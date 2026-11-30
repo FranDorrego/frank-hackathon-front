@@ -162,6 +162,12 @@ export interface CaseListItem {
   intake_finished_at: string | null;
   created_at: string;
   updated_at: string;
+  is_eval?: boolean;
+  policy_number?: string;
+  last_message?: { role: 'client' | 'agent' | 'system'; content: string; created_at: string } | null;
+  message_count?: number;
+  files_count?: number;
+  filled_fields?: number;
 }
 export interface Msg {
   id: number;

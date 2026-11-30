@@ -96,5 +96,5 @@
     "tour": "eleven_v3"
   },
   "_speed": "Tempo applied to each clip after generation (ffmpeg atempo); tour_first is for the opening slide.",
-  "music_gain": 0.09
+  "music_gain": 0.05
 }
