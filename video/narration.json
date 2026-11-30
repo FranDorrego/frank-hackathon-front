@@ -74,5 +74,14 @@
         "Less time collecting details, more time advising. Try it live."
       ]
     ]
+  },
+  "voices": {
+    "film": "TX3LPaxmHKxFdv7VOQHJ",
+    "tour": "cgSgspJ2msm6clMCkdW9"
+  },
+  "_voices": "ElevenLabs premade voices: film = Liam (young man, energetic), tour = Jessica (young woman, expressive). speed is the ElevenLabs voice speed (0.7-1.2).",
+  "speed": {
+    "film": 1.05,
+    "tour": 1.1
   }
 }

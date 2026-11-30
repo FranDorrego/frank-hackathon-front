@@ -50,9 +50,9 @@ def pick_voice(key: str) -> str:
     return best["voice_id"]
 
 
-def tts(key: str, voice: str, model: str, text: str, lang: str, out: str) -> None:
+def tts(key: str, voice: str, model: str, text: str, lang: str, out: str, speed: float = 1.0) -> None:
     body = {"text": text, "model_id": model, "language_code": lang,
-            "voice_settings": {"stability": 0.32, "similarity_boost": 0.8, "style": 0.5, "use_speaker_boost": True}}
+            "voice_settings": {"stability": 0.32, "similarity_boost": 0.8, "style": 0.5, "use_speaker_boost": True, "speed": speed}}
     headers = {"xi-api-key": key, "Accept": "audio/mpeg", "Content-Type": "application/json"}
     url = f"{API}/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
     r = requests.post(url, headers=headers, json=body, timeout=180)
@@ -97,7 +97,7 @@ def film(cfg: dict, lang: str, key: str, voice: str, audio_dir: str, mux_only: b
     for i, (start, text) in enumerate(segs):
         mp3 = os.path.join(audio_dir, f"{name}-{i:02d}.mp3")
         if not mux_only:
-            tts(key, voice, cfg["model_id"], text, lang, mp3)
+            tts(key, voice, cfg["model_id"], text, lang, mp3, cfg.get("speed", {}).get("film", 1.0))
         slot = (segs[i + 1][0] if i + 1 < len(segs) else vdur) - start - 0.6
         adur = duration(mp3)
         tempo = min(max(adur / slot, 1.0), 1.15)
@@ -121,7 +121,7 @@ def film(cfg: dict, lang: str, key: str, voice: str, audio_dir: str, mux_only: b
     print(f"{name}: video {vdur:.1f}s with {len(segs)} voice segments, {os.path.getsize(video) / 1e6:.2f} MB")
 
 
-def tour(lang: str, key: str, voice: str, model: str) -> None:
+def tour(lang: str, key: str, voice: str, model: str, speed: float = 1.0) -> None:
     """Narration of the self-presentation: one mp3 per sentence in public/voice/<lang>/<slide>-NN.mp3."""
     import hashlib
     script = json.load(open(os.path.join(HERE, "..", "src", "data", "tour.json"), encoding="utf-8"))
@@ -131,7 +131,7 @@ def tour(lang: str, key: str, voice: str, model: str) -> None:
     for slide, lines in script[lang].items():
         for i, text in enumerate(lines):
             mp3 = os.path.join(out, f"{slide}-{i:02d}.mp3")
-            tts(key, voice, model, text, lang, mp3)
+            tts(key, voice, model, text, lang, mp3, speed)
             digest.update(open(mp3, "rb").read())
     manifest = os.path.join(HERE, "..", "public", "voice", "manifest.json")
     data = json.load(open(manifest)) if os.path.exists(manifest) else {}
@@ -159,7 +159,7 @@ def main() -> None:
         key = open(os.path.expanduser(args.key_file)).read().strip() if args.key_file else os.environ.get("ELEVENLABS_API_KEY", "")
         if not key:
             sys.exit("Set ELEVENLABS_API_KEY or pass --key-file")
-        voice = args.voice_id or cfg.get("voice_id") or pick_voice(key)
+        voice = args.voice_id or cfg.get("voice_id") or (cfg.get("voices") and "-") or pick_voice(key)
     else:
         key = voice = ""
     if not args.mux_only:
@@ -168,11 +168,11 @@ def main() -> None:
     for name in names:
         mux(name, os.path.join(args.audio_dir, f"{name}.mp3"), cfg.get("start_at", 0.5))
     for name in films:
-        film(cfg, name.split("-")[1], key, voice, args.audio_dir, args.mux_only)
+        film(cfg, name.split("-")[1], key, args.voice_id or cfg.get("voices", {}).get("film") or voice, args.audio_dir, args.mux_only)
     for name in tours:
         if args.mux_only:
             sys.exit("tour-* needs the API (no --mux-only)")
-        tour(name.split("-")[1], key, voice, cfg["model_id"])
+        tour(name.split("-")[1], key, args.voice_id or cfg.get("voices", {}).get("tour") or voice, cfg["model_id"], cfg.get("speed", {}).get("tour", 1.0))
     print("Update public/videos/manifest.json if a duration changed.")
 
 
