@@ -13,23 +13,23 @@
       ],
       [
         11,
-        "Ninguém se magoou. Mas, e agora? A Ana liga à sua mediadora de seguros. A Marta está noutra chamada, com mais três sinistros em cima da mesa."
+        "Ninguém se magoou. Mas, e agora? A Ana pega no telemóvel e liga à sua mediadora de seguros. A Marta está noutra chamada, com mais três sinistros em cima da secretária."
       ],
       [
         22,
-        "Normalmente é assim: os dados chegam aos bocados. Uma mensagem hoje, a matrícula amanhã, as fotos três dias depois. E a Marta passa a semana a ligar de volta."
+        "Normalmente é assim: os dados chegam aos bochechos. Uma mensagem hoje, a matrícula amanhã, as fotografias três dias depois. E a Marta passa a semana a ligar de volta."
       ],
       [
         34,
-        "Desta vez é diferente. A Ana escreve pelo WhatsApp e o assistente responde na hora. Primeiro, a segurança: há alguém ferido? Depois pergunta só o que falta. Consulta a apólice da Ana e diz-lhe o que lá está escrito, com a cláusula à vista. Pede as fotos, mostra o resumo, e a Ana confirma."
+        "Desta vez é diferente. A Ana escreve pelo WhatsApp e o assistente responde logo. Primeiro, a segurança: há feridos? Depois pergunta só o que falta. Vai à apólice da Ana e diz-lhe o que lá está escrito, com a cláusula à vista. Pede as fotografias, mostra o resumo, e a Ana confirma."
       ],
       [
         56,
-        "Em poucos minutos, o caso está criado e segue para a mediadora."
+        "Em poucos minutos, o processo está criado e segue para a mediadora."
       ],
       [
         62,
-        "A Marta vê o caso chegar ao painel, já completo: os dados, a cláusula citada e a conversa inteira. Pode fazer perguntas ao caso ou às apólices da cliente, e a resposta vem sempre com a fonte. A decisão continua a ser dela."
+        "A Marta vê o processo chegar ao painel, já completo: os dados, a cláusula citada e a conversa toda. Pode fazer perguntas ao processo ou às apólices da cliente, e a resposta traz sempre a fonte. A decisão continua a ser dela."
       ],
       [
         80,
@@ -37,7 +37,7 @@
       ],
       [
         91.5,
-        "Menos tempo a recolher dados, mais tempo a aconselhar. Experimente ao vivo."
+        "Menos tempo a recolher dados, mais tempo a aconselhar. Experimente ao vivo!"
       ]
     ],
     "en": [
@@ -85,10 +85,16 @@
       "en": "cgSgspJ2msm6clMCkdW9"
     }
   },
-  "_voices": "ElevenLabs voice ids per use and language. The accent comes from the voice: for European Portuguese put a voice recorded by a speaker from Portugal under pt. Current ids are premade English voices (film = Liam, tour = Jessica). speed is the ElevenLabs voice speed (0.7-1.2); tour_first is for the opening slide.",
+  "_voices": "ElevenLabs voice ids per use and language. The accent comes mostly from the voice. The tour is meant for 'The Nashville Songbird' (LCOLyEWYojtRydSVkKCt): the voice must first be added to My Voices in the ElevenLabs account, then put its id under tour. Until then: tour = Jessica, film = Liam (premade).",
   "speed": {
-    "film": 1.05,
-    "tour": 1.2,
-    "tour_first": 1.1
-  }
+    "film": 1.0,
+    "tour": 1.14,
+    "tour_first": 1.06
+  },
+  "models": {
+    "film": "eleven_v3",
+    "tour": "eleven_v3"
+  },
+  "_speed": "Tempo applied to each clip after generation (ffmpeg atempo); tour_first is for the opening slide.",
+  "music_gain": 0.09
 }

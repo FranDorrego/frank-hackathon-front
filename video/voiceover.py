@@ -13,7 +13,7 @@ to --audio-dir, outside the repo by default: raw audio is not committed. Each vi
 The API key is only read from the environment or the key file and only sent as the xi-api-key header.
 Requires requests and ffmpeg/ffprobe.
 """
-import argparse, json, os, subprocess, sys, tempfile
+import argparse, json, os, re, subprocess, sys, tempfile
 
 import requests
 
@@ -50,23 +50,46 @@ def pick_voice(key: str) -> str:
     return best["voice_id"]
 
 
+TAGS = re.compile(r"\[[^\]]*\]\s*")
+TARGET_DB = -17.0  # mean level of every voice clip
+
+
+def level(raw: str, out: str, tempo: float = 1.0) -> None:
+    """Same loudness for every clip: trims silence, evens out loud and quiet words, then sets the mean level."""
+    trim = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03"
+    chain = (f"{trim},areverse,{trim.replace('0.03', '0.08')},areverse,"
+             "acompressor=threshold=-24dB:ratio=4:attack=4:release=140:makeup=1,dynaudnorm=f=120:g=5:p=0.9:m=10"
+             + (f",atempo={tempo:.3f}" if abs(tempo - 1) > 0.005 else ""))
+    wav = out + ".wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", chain, "-ar", "44100", "-ac", "1", wav], check=True)
+    info = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+    mean = float(re.search(r"mean_volume: (-?[0-9.]+) dB", info).group(1))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", f"volume={TARGET_DB - mean:.2f}dB,alimiter=limit=0.92",
+                    "-ar", "44100", "-b:a", "160k", out], check=True)
+    os.remove(wav)
+
+
 def tts(key: str, voice: str, model: str, text: str, lang: str, out: str, speed: float = 1.0) -> None:
-    body = {"text": text, "model_id": model, "language_code": lang,
-            "voice_settings": {"stability": 0.32, "similarity_boost": 0.8, "style": 0.5, "use_speaker_boost": True, "speed": speed}}
+    v3 = model.startswith("eleven_v3")
+    if v3:  # v3 takes delivery tags in [brackets] and only three stability steps
+        settings = {"stability": 0.5, "similarity_boost": 0.8}
+    else:
+        text = TAGS.sub("", text)
+        settings = {"stability": 0.32, "similarity_boost": 0.8, "style": 0.5, "use_speaker_boost": True}
+    body = {"text": text, "model_id": model, "language_code": lang, "voice_settings": settings}
     headers = {"xi-api-key": key, "Accept": "audio/mpeg", "Content-Type": "application/json"}
     url = f"{API}/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
-    r = requests.post(url, headers=headers, json=body, timeout=180)
+    r = requests.post(url, headers=headers, json=body, timeout=240)
     if r.status_code in (400, 422) and "language" in r.text.lower():  # model without language_code support
         body.pop("language_code")
-        r = requests.post(url, headers=headers, json=body, timeout=180)
+        r = requests.post(url, headers=headers, json=body, timeout=240)
     auth_fail(r)
-    r.raise_for_status()
+    if not r.ok:
+        sys.exit(f"ElevenLabs {r.status_code}: {r.text[:300]}")
     raw = out + ".raw.mp3"
     with open(raw, "wb") as f:
         f.write(r.content)
-    # same loudness for every clip, and louder than the API default
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", "loudnorm=I=-13:TP=-1.0:LRA=9",
-                    "-ar", "44100", "-b:a", "160k", out], check=True)
+    level(raw, out, speed)
     os.remove(raw)
 
 
@@ -102,7 +125,7 @@ def film(cfg: dict, lang: str, key: str, voice: str, audio_dir: str, mux_only: b
     for i, (start, text) in enumerate(segs):
         mp3 = os.path.join(audio_dir, f"{name}-{i:02d}.mp3")
         if not mux_only:
-            tts(key, voice, cfg["model_id"], text, lang, mp3, cfg.get("speed", {}).get("film", 1.0))
+            tts(key, voice, cfg.get("models", {}).get("film", cfg["model_id"]), text, lang, mp3, cfg.get("speed", {}).get("film", 1.0))
         slot = (segs[i + 1][0] if i + 1 < len(segs) else vdur) - start - 0.6
         adur = duration(mp3)
         tempo = min(max(adur / slot, 1.0), 1.15)
@@ -114,10 +137,16 @@ def film(cfg: dict, lang: str, key: str, voice: str, audio_dir: str, mux_only: b
         labels.append(f"[a{i}]")
     has_audio = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", video],
                                     capture_output=True, text=True).stdout.strip())
+    music = os.path.join(HERE, "..", "public", "audio", "music.mp3")
+    if os.path.exists(music):  # the same tune as the page, quietly under everything
+        k = len(segs) + 1
+        inputs += ["-i", music]
+        filters.append(f"[{k}:a]volume={cfg.get('music_gain', 0.09)},afade=t=in:d=1.5,afade=t=out:st={vdur - 2.5:.2f}:d=2.5[mus]")
+        labels.append("[mus]")
     if has_audio:  # keep the sound-effects track under the voice
-        filters.append("[0:a]volume=0.32[bed]")
+        filters.append("[0:a]volume=0.4[bed]")
         labels.append("[bed]")
-    filters.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,volume=1.25,alimiter=limit=0.97,apad[a]")
+    filters.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,alimiter=limit=0.95,apad[a]")
     tmp = os.path.join(VIDEOS, f".tmp-{name}.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, *inputs, "-filter_complex", ";".join(filters),
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ac", "2",
@@ -183,7 +212,7 @@ def main() -> None:
     for name in tours:
         if args.mux_only:
             sys.exit("tour-* needs the API (no --mux-only)")
-        tour(name.split("-")[1], key, args.voice_id or voice_for(cfg, "tour", name.split("-")[1], voice), cfg["model_id"], cfg.get("speed", {}))
+        tour(name.split("-")[1], key, args.voice_id or voice_for(cfg, "tour", name.split("-")[1], voice), cfg.get("models", {}).get("tour", cfg["model_id"]), cfg.get("speed", {}))
     print("Update public/videos/manifest.json if a duration changed.")
 
 

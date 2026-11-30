@@ -27,6 +27,10 @@ interface TourCtx {
 const Ctx = createContext<TourCtx>({ running: false, slide: '', seg: () => Infinity, open: () => undefined, stop: () => undefined, filmEnded: () => undefined, bind: () => undefined });
 export const useTour = () => useContext(Ctx);
 
+/** delivery directions for the recorded voice, e.g. [cheerful]: never shown, never read by the browser voice */
+const plain = (s: string) => s.replace(/\[[^\]]*\]\s*/g, '').trim();
+const MUSIC_VOL = 0.13;
+
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 function beep() {
@@ -65,6 +69,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const go = useRef<(id: string) => void>(() => undefined);
   const film = useRef<(() => void) | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
+  const music = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     fetch('/voice/manifest.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).then(setRecorded).catch(() => setRecorded({}));
@@ -76,6 +81,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   const silence = () => {
     audio.current?.pause(); audio.current = null;
+    music.current?.pause(); music.current = null;
     try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
   };
   const stop = useCallback(() => {
@@ -116,6 +122,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
     if (full && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen().catch(() => undefined);
     try { await (navigator as unknown as { wakeLock?: { request: (k: string) => Promise<unknown> } }).wakeLock?.request('screen'); } catch { /* optional */ }
     try { window.speechSynthesis?.resume(); } catch { /* ignore */ }
+    const tune = new Audio('/audio/music.mp3');
+    tune.loop = true; tune.volume = MUSIC_VOL;
+    music.current = tune;
+    tune.play().catch(() => undefined);
     setRunning(true);
     const total = SCRIPT.order.reduce((n, id) => n + (id === 'video' ? 6 : (SCRIPT[lang][id]?.length ?? 0)), 0);
     let told = 0;
@@ -126,16 +136,18 @@ export function TourProvider({ children }: { children: ReactNode }) {
       go.current(id);
       await wait(id === SCRIPT.order[0] ? 700 : 520);
       if (id === 'video') {
+        tune.pause();  // the film brings its own mix of the same tune
         await new Promise<void>((r) => { film.current = r; });
         film.current = null;
+        if (mine === run.current) { tune.currentTime = 0; tune.play().catch(() => undefined); }
         told += 6; setProgress(told / total);
         continue;
       }
       const lines = SCRIPT[lang][id] ?? [];
       for (let i = 0; i < lines.length; i++) {
         if (mine !== run.current) return;
-        setSeg(i); setCaption(lines[i]);
-        await speak(id, i, lines[i], mine);
+        setSeg(i); setCaption(plain(lines[i]));
+        await speak(id, i, plain(lines[i]), mine);
         if (mine !== run.current) return;
         told += 1; setProgress(told / total);
         await wait(id === SCRIPT.order[0] ? 220 : 50);
@@ -143,6 +155,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
     }
     if (mine !== run.current) return;
     run.current++;
+    for (let v = MUSIC_VOL; v > 0; v -= 0.01) { tune.volume = Math.max(v, 0); await wait(120); }
+    tune.pause(); music.current = null;
     setRunning(false); setSlide(''); setSeg(-1); setCaption('');
   }, [full, lang, speak]);
 

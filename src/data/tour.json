@@ -1,5 +1,5 @@
 {
-  "_comment": "Narration of the self-presentation, one list of sentences per slide. The page speaks them with recorded files from public/voice (video/voiceover.py tour-pt tour-en) or, when there are none, with the browser's own voice. The video slide has no text: the film plays instead.",
+  "_comment": "Narration of the self-presentation, one list of sentences per slide. Words in [brackets] are delivery directions for the voice model (Eleven v3 audio tags): they are never shown or read by the browser voice. The page speaks the sentences with recorded files from public/voice (video/voiceover.py tour-pt tour-en) or, when there are none, with the browser's own voice. The video slide has no text: the film plays instead.",
   "order": [
     "top",
     "video",
@@ -12,86 +12,86 @@
   ],
   "pt": {
     "top": [
-      "Olá! Fique à vontade: esta página apresenta-se sozinha.",
-      "Este é o Assistente de Sinistros: o primeiro contacto de um sinistro, resolvido em minutos!",
-      "Fala com o cliente pelo WhatsApp, na hora, e guia-o com a sua própria apólice.",
-      "E o mediador recebe um caso completo, pronto a tratar.",
-      "Vamos ver um caso real!"
+      "[cheerful] Olá, olá! Recoste-se, que esta página apresenta-se sozinha.",
+      "[excited] Apresento-lhe o Assistente de Sinistros: a abertura de um sinistro, despachada em poucos minutos!",
+      "Fala com o cliente pelo WhatsApp, logo na hora, e orienta-o com a apólice dele à frente.",
+      "[warmly] E o mediador? Recebe o processo completinho, pronto a tratar.",
+      "[playful] Vamos lá espreitar um caso real!"
     ],
     "demo": [
-      "E agora, a demo ao vivo!",
-      "Escolha um cliente fictício, conte um sinistro, e veja o caso aparecer no painel do mediador.",
-      "Experimente quando a apresentação terminar."
+      "[excited] E agora, a demo ao vivo!",
+      "Escolhe-se um cliente fictício, conta-se o que aconteceu, e o processo aparece logo no painel do mediador.",
+      "[playful] Quando isto acabar, experimente à vontade!"
     ],
     "architecture": [
-      "E por dentro? É mais simples do que parece.",
-      "A mensagem entra pelo canal e chega ao backend.",
-      "O backend reconhece o cliente pelo telefone e escolhe a base de conhecimento dele.",
-      "O agente conversa: pergunta, guarda os dados e consulta a apólice.",
-      "Resumo confirmado? Caso criado!",
-      "O n8n monta a base de conhecimento do caso e avisa o mediador.",
-      "E o mediador abre o caso no painel e decide."
+      "[curious] E por dentro, como é que isto funciona? Ora bem, é mais simples do que parece.",
+      "A mensagem entra pelo canal e segue para o servidor.",
+      "O servidor reconhece o cliente pelo número de telemóvel e vai buscar a base de conhecimento dele.",
+      "O agente põe-se à conversa: pergunta, toma nota dos dados e consulta a apólice.",
+      "[excited] Resumo confirmado? Processo criado, e já está!",
+      "O n8n monta a base de conhecimento do processo e avisa o mediador.",
+      "[warmly] E o mediador abre o processo no painel e decide."
     ],
     "rag": [
-      "Cada cliente tem a sua própria base de conhecimento na ArduMaker, com as suas apólices.",
-      "Quem escolhe a base é o servidor, a partir da sessão. Nunca o modelo!",
-      "E o teste de isolamento em produção está aqui, neste ecrã."
+      "Cada cliente tem a sua própria base de conhecimento na ArduMaker, com as suas apólices lá dentro.",
+      "[serious] E atenção: quem escolhe a base é o servidor, a partir da sessão. O modelo, nunca!",
+      "[cheerful] O teste de isolamento em produção? Está aqui mesmo, neste ecrã."
     ],
     "panel-show": [
-      "Isto é o que o mediador recebe: os dados, a cláusula citada e a conversa inteira.",
-      "Pode perguntar ao caso, ou às apólices do cliente, e a resposta vem sempre com a fonte.",
-      "A decisão? Continua a ser dele."
+      "Repare no que chega ao mediador: os dados, a cláusula citada e a conversa de fio a pavio.",
+      "Pode fazer perguntas ao processo, ou às apólices do cliente, e a resposta traz sempre a fonte.",
+      "[warmly] E a decisão? Essa continua a ser dele."
     ],
     "results": [
-      "Pusemos o agente real à prova: doze casos de teste e um cliente simulado.",
-      "Aqui está o que passou. E também o que falhou!"
+      "[curious] E funciona mesmo? Pusemos o agente à prova: doze casos de teste e um cliente simulado.",
+      "Está aqui o que correu bem. [chuckles] E o que correu mal, também!"
     ],
     "credits": [
-      "Este projeto foi feito por Franco Dorrego para o FRANK Hackathon, com a ajuda do Claude.",
-      "O código, a infraestrutura e o portefólio estão neste ecrã.",
-      "Obrigado por assistir!"
+      "Este projeto foi feito pelo Franco Dorrego para o FRANK Hackathon, com uma ajudinha do Claude.",
+      "O código, a infraestrutura e o portefólio estão todos neste ecrã.",
+      "[cheerful] Obrigada por ter ficado até ao fim. Até à próxima!"
     ]
   },
   "en": {
     "top": [
-      "Hi there! Sit back: this page presents itself.",
-      "This is the Claims Assistant: the first call of a claim, handled in minutes!",
-      "It talks to the client on WhatsApp right away and guides them with their own policy.",
-      "And the advisor gets a complete case, ready to work on.",
-      "Let's look at a real case!"
+      "[cheerful] Well, hello there! Sit back: this page presents itself.",
+      "[excited] Meet the Claims Assistant: opening a claim, sorted in just a few minutes!",
+      "It chats with the client on WhatsApp right away, and guides them with their own policy in hand.",
+      "[warmly] And the advisor? They get the whole case, ready to work on.",
+      "[playful] Come on, let's peek at a real case!"
     ],
     "demo": [
-      "And now, the live demo!",
-      "Pick a fictitious client, describe a claim, and watch the case show up on the advisor's panel.",
-      "Try it once the presentation is over."
+      "[excited] And now, the live demo!",
+      "Pick a fictitious client, tell it what happened, and the case pops up on the advisor's panel.",
+      "[playful] Once this is over, go ahead and try it!"
     ],
     "architecture": [
-      "And inside? It's simpler than it looks.",
-      "The message comes in through the channel and reaches the backend.",
-      "The backend recognises the client by phone number and picks that client's knowledge base.",
-      "The agent talks: it asks, stores the answers and looks up the policy.",
-      "Summary confirmed? Case created!",
-      "n8n builds the case's knowledge base and notifies the advisor.",
-      "And the advisor opens the case on the panel and decides."
+      "[curious] So how does it work inside? Honestly, it's simpler than it looks.",
+      "The message comes in through the channel and heads to the server.",
+      "The server recognises the client by phone number and fetches that client's knowledge base.",
+      "The agent gets talking: it asks, takes notes and looks up the policy.",
+      "[excited] Summary confirmed? Case created, just like that!",
+      "n8n builds the case's knowledge base and gives the advisor a heads-up.",
+      "[warmly] And the advisor opens the case on the panel and decides."
     ],
     "rag": [
-      "Every client has their own knowledge base on ArduMaker, holding their policies.",
-      "The server picks the knowledge base from the session. Never the model!",
-      "And the isolation test from production is right here, on this screen."
+      "Every client gets their own knowledge base on ArduMaker, with their policies inside.",
+      "[serious] And mind this: the server picks the knowledge base, from the session. The model? Never!",
+      "[cheerful] The isolation test from production? It's right here on this screen."
     ],
     "panel-show": [
-      "This is what the advisor receives: the details, the clause cited and the whole conversation.",
-      "They can ask the case, or the client's policies, and every answer comes with its source.",
-      "The decision? Still theirs."
+      "Look at what lands on the advisor's desk: the details, the clause cited and the conversation, start to finish.",
+      "They can ask the case, or the client's policies, and every answer brings its source.",
+      "[warmly] And the decision? That one stays with them."
     ],
     "results": [
-      "We put the real agent to the test: twelve test cases and a simulated client.",
-      "Here is what passed. And also what failed!"
+      "[curious] But does it really work? We put the agent to the test: twelve test cases and a simulated client.",
+      "Here's what went well. [chuckles] And what didn't, too!"
     ],
     "credits": [
-      "This project was made by Franco Dorrego for the FRANK Hackathon, with the help of Claude.",
-      "The code, the infrastructure and the portfolio are on this screen.",
-      "Thank you for watching!"
+      "This project was made by Franco Dorrego for the FRANK Hackathon, with a little help from Claude.",
+      "The code, the infrastructure and the portfolio are all on this screen.",
+      "[cheerful] Thanks for staying to the end. See you around!"
     ]
   }
 }
